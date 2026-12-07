@@ -107,6 +107,7 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `tools/test_play.py` | 손으로 1판 클리어, 되돌리기, 다시 하기 + 숨은 SOLVE로 전 레벨 재생 검증 |
 | `tools/story2nes.py` | `data/story/script.txt` + Galmuri11 → 글리프, 장면 바이트 코드 (MSX판 `story2c.py`와 같은 형식) |
 | `tools/ill2nes.py` | 일러스트 → 네임테이블, 속성, CHR, 팔레트. `art/ill/NAME.png`(다시 그린 도트)가 있으면 그대로 변환, 없으면 MSX판 원화를 자동 변환하고 결과를 `art/ill/auto/NAME.png`(다시 그릴 밑그림)로 저장 |
+| `tools/ill_imagegen.py` | OpenAI 이미지 API로 MSX판 원화를 패미컴 컷신풍 도트로 다시 생성 → `art/ill/gen/NAME.png`. 장면별 팔레트 계획(`tools/ill_palettes.py`)을 프롬프트에 넣어 그 색으로 그리게 함. 키는 `OPENAI_API_KEY` 또는 `../balkoban/.env` |
 | `tools/illcheck.py` | 다시 그린 그림이 NES 규칙(색, 16x16 칸당 3색, 팔레트 4개, 타일 255+82개)을 지키는지 검사, 위반 칸을 표시한 그림 출력 |
 | `tools/test_ill.py` | 일러스트 데이터 크기/타일 예산, 밑그림이 정확 변환을 그대로 통과하는지 |
 | `tools/test_story.py` | STORY MODE로 13장면 75페이지를 넘기며 대사와 그림을 Python으로 그린 기대값과 픽셀 단위 비교(IRQ 분할 위치 포함), 크레디트, C 스택 확인 |
@@ -128,6 +129,8 @@ PPU 규칙: 렌더링이 켜진 동안에는 NMI만 PPU에 씁니다. C 코드�
 배경 팔레트: P0 벽, P1 풀 바닥(챕터마다 색 교체), P2 상자, P3 글자·목표 칸·목표 위 상자. 캐릭터는 스프라이트 팔레트 두 장을 겹친 8x16 스프라이트 4개입니다.
 
 ## 일러스트 다시 그리기
+
+그림 출처 우선순위: `art/ill/NAME.png`(손으로 다시 그린 도트, 그대로 변환) > `art/ill/gen/NAME.png`(`ill_imagegen.py`로 생성, 계획 팔레트에서 출발해 맞춘 자동 변환) > MSX판 원화(자동 변환). 지금 17장은 모두 생성 그림에서 변환한 것입니다.
 
 1. `./build.sh`를 한 번 실행하면 `art/ill/auto/NAME.png`에 자동 변환본(256x144)이 생깁니다. 이걸 밑그림으로 씁니다.
 2. Aseprite 등에서 NES 팔레트로 다시 그려 `art/ill/NAME.png`로 저장합니다.

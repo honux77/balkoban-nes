@@ -1,8 +1,9 @@
 """ill_palettes.py - planned NES palettes per illustration (cutscene style)
 
 Shared by ill_imagegen.py (the colours are written into the prompt, so the
-image model paints with them) and ill2nes.py (the conversion uses exactly
-these palettes instead of fitting its own).
+image model paints with them) and ill2nes.py (the conversion uses
+these palettes as the starting point of its palette fit; the image model
+drifts from them, so the fit keeps whatever matches the picture better).
 
 Roles, as Famicom cutscenes do it:
   0 background   one hue in three steps; the rest of the picture is black

@@ -123,7 +123,7 @@ def refit(hist, pal, fixed):
     return pal
 
 
-def fit_palettes(bhist, restarts=400):
+def fit_palettes(bhist, restarts=400, init=None):
     """bhist (nblocks, ncol) -> 4 palettes (lists of 4 colour indices), block -> palette.
     Lloyd-style: assign blocks to their best palette, refit each palette to its
     blocks; started from several seeds (deterministic) and the lowest total
@@ -152,6 +152,10 @@ def fit_palettes(bhist, restarts=400):
         pals.append(refit(bhist[np.argsort(-err)[:12]].sum(0), [0, 1, 2, 3], {0}))
     pals.append(refit(total, fixed3 + [1], {0, 1, 2}))
     best = lloyd(pals)
+    if init:                     # e.g. the planned palettes: a good start
+        r = lloyd([list(p) for p in init])
+        if r[1] < best[1]:
+            best = r
     rng = np.random.default_rng(1)
     for _ in range(restarts):
         seeds = rng.choice(len(bhist), 4, replace=False)
@@ -226,11 +230,9 @@ def auto_convert(path, boost=True):
     for k, blk in enumerate(blocks(near).reshape(BR * BC, -1)):
         bh[k] = np.bincount(blk, minlength=len(COLS))
     plan = None if boost else planned(path)
-    if plan:                     # palettes the picture was painted with (ill_palettes.py)
-        pals = [[CI[c] for c in p] for p in plan]
-        assign = np.stack([pal_cost(bh, p) for p in pals], 1).argmin(1)
-    else:
-        pals, assign = fit_palettes(bh)
+    # the planned palettes (ill_palettes.py) are what the picture was asked to be
+    # painted with; the model drifts from them, so they only seed the fit
+    pals, assign = fit_palettes(bh, init=[[CI[c] for c in p] for p in plan] if plan else None)
     # slot order: P3 = black, white, yellow, x; others black + by lightness
     pals = [[p[0]] + sorted(p[1:], key=lambda c: LAB[c][0]) if k < 3 else p for k, p in enumerate(pals)]
     bpal = assign.reshape(BR, BC)
@@ -296,12 +298,10 @@ def analyse(path):
             sets.append(s)
     # group the block colour sets into 4 palettes (palette 3 holds white + yellow)
     pals = group_palettes([x for x in sets if len(x) <= 3])
-    bpal = np.zeros(BR * BC, int)
+    fits = []
     for k, x in enumerate(sets):
-        fits = [p for p in range(4) if x <= pals[p]]
-        if fits:
-            bpal[k] = fits[0]
-        elif len(x) <= 3:
+        fits.append([p for p in range(4) if x <= pals[p]])
+        if not fits[-1] and len(x) <= 3:
             r, c = divmod(k, BC)
             probs.append((r, c, 'no palette left for these colours (max 4 palettes of 3)'))
     codes = []
@@ -313,18 +313,55 @@ def analyse(path):
             lst = [0] + sorted(p, key=lambda c: LAB[c][0])
             lst += [lst[-1]] * (4 - len(lst))
         codes.append([COLS[c] for c in lst])
+    def block_idx(k, p):
+        r, c = divmod(k, BC)
+        lst = [CI[x] for x in codes[p]]
+        blk = near[r * 16:r * 16 + 16, c * 16:c * 16 + 16]
+        out = np.zeros_like(blk)
+        for v in np.unique(blk):
+            if v in lst:
+                out[blk == v] = lst.index(v)
+        return out
+
+    def tiles(b):
+        return [b[y:y + 8, x:x + 8].astype(np.uint8).tobytes() for y in (0, 8) for x in (0, 8)]
+    # a block whose colours fit several palettes (e.g. one shared colour) takes
+    # the palette whose 8x8 tiles the picture already has, or tiles multiply
+    bpal = np.zeros(BR * BC, int)
+    blk = {}
+    seen = set()
+    for k, f in enumerate(fits):
+        if len(f) == 1:
+            bpal[k] = f[0]
+            blk[k] = block_idx(k, f[0])
+            seen.update(tiles(blk[k]))
+    for k, f in enumerate(fits):
+        if len(f) > 1:
+            cand = [(p, block_idx(k, p)) for p in f]
+            bpal[k], blk[k] = max(cand, key=lambda pb: sum(t in seen for t in tiles(pb[1])))
+            seen.update(tiles(blk[k]))
+        elif not f:
+            blk[k] = block_idx(k, 0)
+    # then settle: each such block again, against the tiles of all the others
+    from collections import Counter
+    for _ in range(4):
+        use = Counter(t for b in blk.values() for t in tiles(b))
+        changed = False
+        for k, f in enumerate(fits):
+            if len(f) > 1:
+                use.subtract(tiles(blk[k]))
+                cand = [(p, block_idx(k, p)) for p in f]
+                p, b = max(cand, key=lambda pb: (sum(use[t] > 0 for t in tiles(pb[1])), pb[0] == bpal[k]))
+                changed |= p != bpal[k]
+                bpal[k], blk[k] = p, b
+                use.update(tiles(b))
+        if not changed:
+            break
     bpal = bpal.reshape(BR, BC)
-    slot = {}
     idx = np.zeros((H, W), int)
-    for r in range(BR):
-        for c in range(BC):
-            lst = [CI[x] for x in codes[bpal[r, c]]]
-            blk = near[r * 16:r * 16 + 16, c * 16:c * 16 + 16]
-            out = np.zeros_like(blk)
-            for v in np.unique(blk):
-                if v in lst:
-                    out[blk == v] = lst.index(v)
-            idx[r * 16:r * 16 + 16, c * 16:c * 16 + 16] = out
+    for k, b in blk.items():
+        r, c = divmod(k, BC)
+        idx[r * 16:r * 16 + 16, c * 16:c * 16 + 16] = b
     return codes, bpal, idx, probs
 
 
@@ -476,7 +513,22 @@ def convert(name, log=print):
         idx, split = auto_fit_budget(codes, bpal, idx)
         data = build_bin(codes, bpal, idx, split)
         os.makedirs(os.path.join(ART, 'auto'), exist_ok=True)
-        preview_of(data).save(os.path.join(ART, 'auto', name + '.png'))
+        base = os.path.join(ART, 'auto', name + '.png')
+        # the base must survive the exact conversion (it is the starting point
+        # for a hand redraw): re-read it the exact way, reduce again if a block
+        # that fits several palettes got other tiles, and keep that form
+        for _ in range(5):
+            preview_of(data).save(base)
+            codes, bpal, idx, probs = analyse(base)
+            split, _ = tile_problems(idx)
+            if split is not None:
+                data = build_bin(codes, bpal, idx, split)
+                break
+            idx, split = auto_fit_budget(codes, bpal, idx)
+            data = build_bin(codes, bpal, idx, split)
+        else:
+            sys.exit(f'ill2nes: {name}: the auto base does not settle under the exact conversion')
+        preview_of(data).save(base)
         src = (f'auto from the {"MSX original" if boost else "generated pixel art"}, '
                f'split {split}, tiles {data[1]}+{data[2]}')
     elif os.path.exists(binp):
