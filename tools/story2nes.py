@@ -34,7 +34,7 @@ MUSIC_H = os.path.join(ROOT, 'src', 'gen', 'music.h')
 GLYPH_BANK, CODE_BANK = 9, 11
 BANK_SIZE = 8192
 ASCENT, GLYPH_ROWS = 11, 13
-MAX_LINES = 3
+MAX_LINES = 2          # NES: 256x144 illustration leaves room for two lines
 # Widths in tiles of the text box regions (must match story.c)
 TEXT_TILES, NAME_TILES, TITLE_TILES = 28, 10, 16
 SCENE_KEYS = [str(i) for i in range(12)] + ['END']

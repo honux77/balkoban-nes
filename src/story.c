@@ -7,15 +7,15 @@
 // keep their variable width (Galmuri11, same layout as the MSX version).
 //
 // Screen (32x30 tiles):
-//   rows  2-17  illustration area (stage 7); for now a card with the title
-//   rows 19-20  speaker name (yellow)
-//   rows 21-26  three text lines, 2 tile rows each
+//   rows  2-19  illustration area, 256x144 (stage 7); for now a card with the title
+//   rows 21-22  speaker name (yellow)
+//   rows 23-26  two text lines, 2 tile rows each (script pages have at most 2)
 // Pattern table $1000 during a scene:
 //   0           blank
 //   1-32        card title (16 tiles x 2 rows)
 //   33-52       speaker name (10 x 2)
-//   53-220      text lines (28 x 2, three times)
-//   221-227     "next page" mark, card frame
+//   53-164      text lines (28 x 2, twice)
+//   165-173     "next page" mark, card frame (174-255 free for stage 7)
 #include "balkoban.h"
 #include "story.h"
 #include "music.h"
@@ -59,27 +59,27 @@ bool story_seen(u8 scene) {
 #define CHR_BASE    0x1000     // background pattern table during a scene
 #define NT(x, y)    (VRAM_NT0 + ((u16)(y) << 5) + (x))
 
-// Text regions: title (card), name, three lines
+// Text regions: title (card), name, two lines
 enum { R_TITLE, R_NAME, R_LINE0 };
-#define T_PROMPT    221
-#define T_FRAME     222        // H top, H bottom, V left, V right, TL, TR, BL, BR... (see frame_chr)
-#define BOX_ROW     19
+#define T_PROMPT    165
+#define T_FRAME     166        // H top, H bottom, V left, V right, TL, TR, BL, BR... (see frame_chr)
+#define BOX_ROW     21
 #define BOX_COL     2
 #define PROMPT_COL  30
 #define PROMPT_ROW  26
 #define CARD_TOP    2
-#define CARD_BOTTOM 17
+#define CARD_BOTTOM 19
 #define CARD_LEFT   2
 #define CARD_RIGHT  29
 #define TITLE_COL   8
-#define TITLE_ROW   9
+#define TITLE_ROW   10
 
-static const u8 s_reg_base[5]  = { 1, 33, 53, 109, 165 };
-static const u8 s_reg_width[5] = { STORY_TITLE_TILES, STORY_NAME_TILES,
-                                   STORY_TEXT_TILES, STORY_TEXT_TILES, STORY_TEXT_TILES };
-static const u8 s_reg_col[5]   = { TITLE_COL, BOX_COL, BOX_COL, BOX_COL, BOX_COL };
-static const u8 s_reg_row[5]   = { TITLE_ROW, BOX_ROW, BOX_ROW + 2, BOX_ROW + 4, BOX_ROW + 6 };
-static const u8 s_reg_plane[5] = { 8, 8, 0, 0, 0 };   // plane 1 = yellow, plane 0 = white
+static const u8 s_reg_base[4]  = { 1, 33, 53, 109 };
+static const u8 s_reg_width[4] = { STORY_TITLE_TILES, STORY_NAME_TILES,
+                                   STORY_TEXT_TILES, STORY_TEXT_TILES };
+static const u8 s_reg_col[4]   = { TITLE_COL, BOX_COL, BOX_COL, BOX_COL };
+static const u8 s_reg_row[4]   = { TITLE_ROW, BOX_ROW, BOX_ROW + 2, BOX_ROW + 4 };
+static const u8 s_reg_plane[4] = { 8, 8, 0, 0 };   // plane 1 = yellow, plane 0 = white
 
 // Card frame colour per illustration (just so cards differ until stage 7)
 static const u8 s_card_col[8] = { 0x21, 0x27, 0x2A, 0x24, 0x26, 0x2C, 0x28, 0x23 };
@@ -191,7 +191,7 @@ static u16 next_code(const u8** pc) {
 
 static void box_clear(void) {
     u8 y;
-    for (y = BOX_ROW; y < BOX_ROW + 8; y++) clear_row(y);
+    for (y = BOX_ROW; y < BOX_ROW + 6; y++) clear_row(y);
 }
 
 static void prompt(bool on) {
@@ -212,7 +212,7 @@ static void run_page(void) {
     x = 0;
     while ((c = next_code(&s_pc)) != CODE(OP_WAIT)) {
         if (c == CODE(OP_NL)) {
-            if (++line < 3) region_start(R_LINE0 + line);
+            if (++line < 2) region_start(R_LINE0 + line);
             x = 0;
             continue;
         }
@@ -268,9 +268,8 @@ static void draw_card(u8 i) {
     u8 titles[64];
 
     cls();                                       // screen off
-    vram_fill(VRAM_AT0, 0x55, 32);               // rows 0-15: palette 1 (card)
-    vram_fill(VRAM_AT0 + 32, 0x05, 8);           // rows 16-17: palette 1, 18-19: palette 0
-    vram_fill(VRAM_AT0 + 40, 0x00, 24);          // text box: palette 0
+    vram_fill(VRAM_AT0, 0x55, 40);               // rows 0-19: palette 1 (card)
+    vram_fill(VRAM_AT0 + 40, 0x00, 24);          // rows 20-29, text box: palette 0
     put_char(CARD_LEFT, CARD_TOP, T_FRAME + 4);
     put_char(CARD_RIGHT, CARD_TOP, T_FRAME + 5);
     put_char(CARD_LEFT, CARD_BOTTOM, T_FRAME + 6);

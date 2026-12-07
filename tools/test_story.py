@@ -18,8 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BTN = {'a': 0x80, 'b': 0x40, 'start': 0x10, 'up': 0x08, 'down': 0x04,
        'left': 0x02, 'right': 0x01}
 GLYPH_ROWS = 13
-BOX_X, NAME_Y, TEXT_Y = 16, 19 * 8 + 1, 21 * 8 + 1   # glyph row 0 is 1 px below the tile row
-BOX = (19 * 8, 27 * 8, 16, 240)                     # y0, y1, x0, x1 compared (prompt mark at x 240+)
+BOX_X, NAME_Y, TEXT_Y = 16, 21 * 8 + 1, 23 * 8 + 1   # glyph row 0 is 1 px below the tile row
+BOX = (21 * 8, 27 * 8, 16, 240)                     # y0, y1, x0, x1 compared (prompt mark at x 240+)
 fails = 0
 
 
