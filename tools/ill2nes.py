@@ -123,7 +123,7 @@ def refit(hist, pal, fixed):
     return pal
 
 
-def fit_palettes(bhist, restarts=40):
+def fit_palettes(bhist, restarts=400):
     """bhist (nblocks, ncol) -> 4 palettes (lists of 4 colour indices), block -> palette.
     Lloyd-style: assign blocks to their best palette, refit each palette to its
     blocks; started from several seeds (deterministic) and the lowest total
@@ -210,7 +210,7 @@ def auto_convert(path, boost=True):
     # the originals are soft pastels: stretch contrast and saturation first, or
     # most of the picture lands on the same pale pink and grey NES colours
     # generated art is 3:2 with heads near the top: cut mostly from the bottom
-    im = fit(Image.open(path), *((Image.LANCZOS, 0.5) if boost else (Image.BOX, 0.2)))
+    im = fit(Image.open(path), *((Image.LANCZOS, 0.5) if boost else (Image.BOX, 0.0)))
     if boost:
         im = ImageOps.autocontrast(im, cutoff=1)
         im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.2)).enhance(1.6)
