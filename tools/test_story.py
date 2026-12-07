@@ -4,7 +4,9 @@
 Enters the hidden code, opens STORY MODE > WATCH ALL and pages through all
 13 scenes. Every page is compared pixel by pixel with the same page drawn
 in Python from the generated glyph data (src/gen/story_data.c): speaker
-name and text lines must be exactly where story.c puts them. Then the
+name and text lines must be exactly where story.c puts them. The picture
+above must match its src/gen/ill/*.bin rendered in Python (this also checks
+the MMC3 IRQ split lands exactly on its row). Then the
 credits must come up and the game must return to the STORY MODE menu with
 the C stack where it was (cc65 miscompiles have broken it before).
 
@@ -42,8 +44,8 @@ OFFS = c_array(DATA, 'g_scene_offset')
 
 
 def pages(scene):
-    """[(name glyphs, [line glyphs])] of a scene"""
-    pc, out = OFFS[scene], []
+    """[(name glyphs, [line glyphs], illustration index)] of a scene"""
+    pc, out, ill = OFFS[scene], [], None
 
     def code():
         nonlocal pc
@@ -58,6 +60,8 @@ def pages(scene):
         op = code()
         if op == 0x100FD:
             return out
+        if op == 0x100F1:
+            ill = CODE[pc]
         if op in (0x100F0, 0x100F1):
             pc += 1
         elif op == 0x100F2:
@@ -70,7 +74,7 @@ def pages(scene):
                     cur = []
                 else:
                     cur.append(c)
-            out.append((name, lines))
+            out.append((name, lines, ill))
 
 
 def render(page):
@@ -85,7 +89,7 @@ def render(page):
                     if row & (0x8000 >> b):
                         m[y + r, x + b] = True
             x += WIDTH[g]
-    name, lines = page
+    name, lines, _ = page
     text(name, BOX_X, NAME_Y)
     for k, l in enumerate(lines):
         text(l, BOX_X, TEXT_Y + 16 * k)
@@ -93,7 +97,16 @@ def render(page):
     return m[y0:y1, x0:x1]
 
 
+def ill_images():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ill2nes
+    names = ill2nes.ill_names()
+    return [np.asarray(ill2nes.preview_of(open(os.path.join(ROOT, 'src', 'gen', 'ill', n + '.bin'), 'rb').read()))
+            for n in names]
+
+
 def main():
+    ills = ill_images()
     shots = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else None
     lbl = {}
     for line in open(os.path.join(ROOT, 'build', 'balkoban.lbl')):
@@ -125,7 +138,7 @@ def main():
     wait(30)
     sp_menu = sp()
     press('a')                                   # WATCH ALL
-    bad, npages = [], 0
+    bad, badpic, npages = [], [], 0
     for scene in range(13):
         for p, page in enumerate(pages(scene)):
             wait(200)                            # fades, card, typing (2 frames per glyph)
@@ -135,6 +148,9 @@ def main():
             if (got != want).any():
                 ys, xs = np.nonzero(got != want)
                 bad.append(f'scene {scene} page {p + 1}: {len(ys)} px differ near ({xs[0] + x0},{ys[0] + y0})')
+            pic = frame[0][16:160].astype(int)
+            if np.abs(pic - ills[page[2]]).sum(2).max() > 30:
+                badpic.append(f'scene {scene} page {p + 1} (ill {page[2]})')
             if shots and p == 0:
                 from PIL import Image
                 os.makedirs(shots, exist_ok=True)
@@ -142,6 +158,7 @@ def main():
             npages += 1
             press('a')
     check(f'{npages} pages drawn exactly like the Python reference', not bad, '; '.join(bad[:3]))
+    check(f'picture above every page matches its data ({len(ills)} illustrations)', not badpic, '; '.join(badpic[:3]))
     wait(150)
     img = frame[0]
     check('credits after the ending', img[3 * 8:5 * 8].max() > 40)      # THE END letters

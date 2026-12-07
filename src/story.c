@@ -1,4 +1,4 @@
-// balkoban-nes - story scenes: placeholder card + Korean text box
+// balkoban-nes - story scenes: illustration + Korean text box
 //
 // The MSX version draws text into a bitmap screen. The NES has no bitmap, so
 // the text box is a block of unique tiles in CHR-RAM ($1000 pattern table,
@@ -7,18 +7,20 @@
 // keep their variable width (Galmuri11, same layout as the MSX version).
 //
 // Screen (32x30 tiles):
-//   rows  2-19  illustration area, 256x144 (stage 7); for now a card with the title
+//   rows  2-19  illustration, 256x144 (tools/ill2nes.py)
 //   rows 21-22  speaker name (yellow)
 //   rows 23-26  two text lines, 2 tile rows each (script pages have at most 2)
-// Pattern table $1000 during a scene:
+// Pattern table $0000: picture rows above the split. $1000:
 //   0           blank
-//   1-32        card title (16 tiles x 2 rows)
+//   1-32        unused (title card region of stage 6)
 //   33-52       speaker name (10 x 2)
 //   53-164      text lines (28 x 2, twice)
-//   165-173     "next page" mark, card frame (174-255 free for stage 7)
+//   165-173     "next page" mark, frame tiles (unused)
+//   174-255     picture rows below the split
 #include "balkoban.h"
 #include "story.h"
 #include "music.h"
+#include "ill.h"
 
 // Called from other banks: these stay in the fixed bank
 u8 g_story_next;           // scene to play on STATE_STORY (0xFF = none)
@@ -81,9 +83,6 @@ static const u8 s_reg_col[4]   = { TITLE_COL, BOX_COL, BOX_COL, BOX_COL };
 static const u8 s_reg_row[4]   = { TITLE_ROW, BOX_ROW, BOX_ROW + 2, BOX_ROW + 4 };
 static const u8 s_reg_plane[4] = { 8, 8, 0, 0 };   // plane 1 = yellow, plane 0 = white
 
-// Card frame colour per illustration (just so cards differ until stage 7)
-static const u8 s_card_col[8] = { 0x21, 0x27, 0x2A, 0x24, 0x26, 0x2C, 0x28, 0x23 };
-
 
 #pragma bss-name (push, "WRAMBSS")
 static u8 s_code[SCENE_MAX_BYTES];
@@ -101,13 +100,14 @@ static u8 s_scene;
 // Palette fades: level 0 = black .. 4 = full (one NES brightness row per step)
 
 static void set_fade(u8 level) {
-    u8 i, c, sub = (u8)((4 - level) << 4);
+    u8 i, c, k, sub = (u8)((4 - level) << 4);
     // (written as plain ifs: cc65 2.18 -Oirs miscompiled the ?: version)
     for (i = 0; i < 16; i++) {
         c = s_pal[i];
         if (c < sub) c = 0x0F;
         else c -= sub;
-        if ((c & 0x0F) >= 0x0D) c = 0x0F;
+        k = c & 0x0F;                            // 0x2D, 0x3D are greys, the rest of
+        if (k >= 0x0E || c == 0x0D || c == 0x1D) c = 0x0F;   // columns D-F is black
         pal_buf[i] = c;
     }
     pal_dirty = 1;
@@ -260,38 +260,27 @@ static void frame_chr(void) {
     }
 }
 
-// Placeholder for illustration i (stage 7): frame + scene title
-static void draw_card(u8 i) {
-    u8 y, x, w;
-    u16 c;
-    const u8* pc;
-    u8 titles[64];
+// Illustration i (tools/ill2nes.py): picture tiles to $0000 and to $1000
+// from ILL_TILE1_BASE, name table rows 2-19, attributes, palettes. The MMC3
+// IRQ switches the background to $1000 at the split row, so the rows below it
+// and the text box come from the second table.
+static void load_ill(u8 i) {
+    u8 bank = bank_a000, k;
+    u16 n0;
+    const u8* d = (const u8*)0xA000;
 
-    cls();                                       // screen off
-    vram_fill(VRAM_AT0, 0x55, 40);               // rows 0-19: palette 1 (card)
-    vram_fill(VRAM_AT0 + 40, 0x00, 24);          // rows 20-29, text box: palette 0
-    put_char(CARD_LEFT, CARD_TOP, T_FRAME + 4);
-    put_char(CARD_RIGHT, CARD_TOP, T_FRAME + 5);
-    put_char(CARD_LEFT, CARD_BOTTOM, T_FRAME + 6);
-    put_char(CARD_RIGHT, CARD_BOTTOM, T_FRAME + 7);
-    vram_fill(NT(CARD_LEFT + 1, CARD_TOP), T_FRAME, CARD_RIGHT - CARD_LEFT - 1);
-    vram_fill(NT(CARD_LEFT + 1, CARD_BOTTOM), T_FRAME + 1, CARD_RIGHT - CARD_LEFT - 1);
-    for (y = CARD_TOP + 1; y < CARD_BOTTOM; y++) {
-        put_char(CARD_LEFT, y, T_FRAME + 2);
-        put_char(CARD_RIGHT, y, T_FRAME + 3);
-    }
-
-    // scene title, centred in the 16-tile title region
-    bank_copy(STORY_CODE_BANK, g_scene_titles + g_scene_title_off[s_scene], titles, sizeof(titles));
-    pc = titles;
-    w = 0;
-    while ((c = next_code(&pc)) != CODE(OP_END)) w += g_glyph_width[c];
-    region_start(R_TITLE);
-    pc = titles;
-    x = (u8)((STORY_TITLE_TILES * 8 - w) >> 1);
-    while ((c = next_code(&pc)) != CODE(OP_END)) x += draw_glyph(c, x);
-
-    s_pal[4 + 3] = s_card_col[i & 7];
+    irq_split = 0;
+    cls();                                       // screen off (it is faded to black)
+    ppu_ctrl &= (u8)~0x10;                       // top of the screen: $0000
+    bank_set_a000(ILL_BANK0 + 2 * i);
+    for (k = 0; k < 16; k++) s_pal[k] = d[4 + k];
+    vram_write(VRAM_AT0, d + 20, 40);            // rows 0-19; the text box keeps palette 3
+    vram_write(NT(0, ILL_TOP_ROW), d + 60, ILL_ROWS * 32);
+    n0 = ((u16)d[1] + 1) << 4;                   // blank tile 0 + d[1] tiles
+    vram_write(0x0000, d + ILL_HEADER, n0);
+    vram_write(CHR_BASE + ((u16)ILL_TILE1_BASE << 4), d + ILL_HEADER + n0, (u16)d[2] << 4);
+    irq_split = (u8)((ILL_TOP_ROW + d[0]) << 3);
+    bank_set_a000(bank);
 }
 
 static void screen_setup(void) {
@@ -301,12 +290,12 @@ static void screen_setup(void) {
     vram_fill(CHR_BASE, 0, 0x1000);
     frame_chr();
     for (i = 0; i < 16; i++) s_pal[i] = 0x0F;
-    s_pal[1] = 0x30; s_pal[2] = 0x38; s_pal[3] = 0x30;    // text box
-    s_pal[5] = 0x30; s_pal[6] = 0x38; s_pal[7] = 0x21;    // card
+    s_pal[13] = 0x30; s_pal[14] = 0x38;          // text box (palette 3) until a picture loads
     set_fade(0);
 }
 
 static void screen_restore(void) {
+    irq_split = 0;
     cls();
     ppu_ctrl &= (u8)~0x10;
     video_init();
@@ -331,7 +320,7 @@ static void story_play(u8 scene) {
             break;
         case OP_ILL:
             if (shown) fade(false);
-            draw_card(*s_pc++);
+            load_ill(*s_pc++);
             set_fade(0);
             wait_frame();                        // screen on, still black
             fade(true);

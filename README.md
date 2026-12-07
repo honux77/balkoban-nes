@@ -2,7 +2,7 @@
 
 MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs/nes-port-plan.md](docs/nes-port-plan.md).
 
-현재: **6단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이), MSX판 14곡과 효과음, 스토리 13장면의 한글 대사(프롤로그, 막간, 엔딩, 크레디트, STORY MODE). 일러스트(7단계, 256x144) 자리에는 장면 제목 카드가 나옴. 대사는 페이지당 2줄.
+현재: **7a단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이), MSX판 14곡과 효과음, 스토리 13장면의 한글 대사(프롤로그, 막간, 엔딩, 크레디트, STORY MODE). 일러스트 17장은 MSX판 원화를 자동 변환한 임시본(256x144, MMC3 IRQ로 화면 분할). 대사는 페이지당 2줄.
 
 ## 카트리지 구성
 
@@ -65,6 +65,7 @@ tools/sync_msx.sh   # ../balkoban -> data/, 원본 커밋은 data/SOURCE에 기�
 | 7 | $A000 | CHR: 타일, 글꼴, 스프라이트 (`video_reload`가 CHR-RAM에 올림) |
 | 9 | $A000 | 한글 글리프 275자 (Galmuri11, 16x13, 7KB) |
 | 11 | $A000 | 장면 바이트 코드 + 장면 제목 |
+| 13, 15, ..., 45 | $A000 | 일러스트 한 장씩 (`src/gen/ill/*.bin`, 약 6KB) |
 | 62, 63 | $C000-$FFFF 고정 | 코드, 자주 쓰는 표(PAR, 챕터 이름, 곡 표, 주파수표, 팔레트) |
 
 데이터는 홀수 뱅크(링크 주소 $A000)에 두고 `bank_copy()`로 RAM에 복사해서 씁니다. 화면 모듈 코드는 짝수 뱅크($8000)에 두고, `main()`이 상태마다 해당 뱅크를 연결한 뒤 호출합니다. 공용 코드(화면 계층, 입력, 진행)는 고정 뱅크에 있습니다.
@@ -105,7 +106,10 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `tools/test_menus.py` | 메뉴 조작 회귀 테스트 (RAM 변수 + 화면 픽셀) |
 | `tools/test_play.py` | 손으로 1판 클리어, 되돌리기, 다시 하기 + 숨은 SOLVE로 전 레벨 재생 검증 |
 | `tools/story2nes.py` | `data/story/script.txt` + Galmuri11 → 글리프, 장면 바이트 코드 (MSX판 `story2c.py`와 같은 형식) |
-| `tools/test_story.py` | STORY MODE로 13장면 75페이지를 넘기며 화면을 Python으로 그린 기대값과 픽셀 단위 비교, 크레디트, C 스택 확인 |
+| `tools/ill2nes.py` | 일러스트 → 네임테이블, 속성, CHR, 팔레트. `art/ill/NAME.png`(다시 그린 도트)가 있으면 그대로 변환, 없으면 MSX판 원화를 자동 변환하고 결과를 `art/ill/auto/NAME.png`(다시 그릴 밑그림)로 저장 |
+| `tools/illcheck.py` | 다시 그린 그림이 NES 규칙(색, 16x16 칸당 3색, 팔레트 4개, 타일 255+82개)을 지키는지 검사, 위반 칸을 표시한 그림 출력 |
+| `tools/test_ill.py` | 일러스트 데이터 크기/타일 예산, 밑그림이 정확 변환을 그대로 통과하는지 |
+| `tools/test_story.py` | STORY MODE로 13장면 75페이지를 넘기며 대사와 그림을 Python으로 그린 기대값과 픽셀 단위 비교(IRQ 분할 위치 포함), 크레디트, C 스택 확인 |
 | `tools/test_sound.py` | 14곡을 실제 ROM에서 재생해 APU 출력이 MSX 드라이버 모델과 프레임 단위로 같은지 비교, 효과음 확인 |
 | `tools/drive.py` | 버튼 스크립트 + 스크린샷 |
 | `tools/fceux_smoke.lua` | FCEUX 교차 확인 |
@@ -122,3 +126,15 @@ PPU 규칙: 렌더링이 켜진 동안에는 NMI만 PPU에 씁니다. C 코드�
 - 레벨: Jordi Domènech 외 (MSX판과 같음)
 
 배경 팔레트: P0 벽, P1 풀 바닥(챕터마다 색 교체), P2 상자, P3 글자·목표 칸·목표 위 상자. 캐릭터는 스프라이트 팔레트 두 장을 겹친 8x16 스프라이트 4개입니다.
+
+## 일러스트 다시 그리기
+
+1. `./build.sh`를 한 번 실행하면 `art/ill/auto/NAME.png`에 자동 변환본(256x144)이 생깁니다. 이걸 밑그림으로 씁니다.
+2. Aseprite 등에서 NES 팔레트로 다시 그려 `art/ill/NAME.png`로 저장합니다.
+   - 색 0은 검정(0x0F)으로 모든 칸이 공유. 16x16 칸마다 검정 + 3색까지, 전체 팔레트 4개.
+   - 팔레트 하나에는 흰색(0x30)과 노랑(0x38)이 꼭 들어가야 함(대사창이 씀).
+   - 서로 다른 8x8 타일은 분할선 위 255개 + 아래 82개까지. 분할선은 자동으로 정해짐.
+   - 자동 변환본은 타일 예산을 꽉 채워 쓰므로, 고칠 때는 면을 단순하게 정리해 타일 수를 줄여야 합니다.
+3. `tools/.venv/bin/python tools/illcheck.py art/ill/NAME.png`로 검사하고, 통과하면 `./build.sh`가 그 그림을 씁니다.
+
+`art/ill/`은 git에 넣지 않습니다(MSX판 원화와 같은 방침). 변환된 데이터 `src/gen/ill/*.bin`은 커밋되어 있어 원화 없이도 빌드됩니다.

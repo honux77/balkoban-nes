@@ -25,11 +25,16 @@ GFX_SRC="${BALKOBAN_MSX:-../balkoban}/tiles/Sokoban - Free TIleset/tileset.png"
 if [ -x tools/.venv/bin/python ] && [ -f "$GFX_SRC" ]; then
     tools/.venv/bin/python tools/gfx2nes.py --preview build/gfx_preview.png
 fi
+# illustrations: art/ill (redrawn) or the MSX originals (not in git); without
+# them the committed src/gen/ill/*.bin is used
+if [ -x tools/.venv/bin/python ]; then
+    tools/.venv/bin/python tools/ill2nes.py --preview build/ill_preview.png
+fi
 
 echo "=== Building ROM ==="
 C_SRC="src/main.c src/video.c src/ctrl.c src/progress.c src/menu.c src/play.c src/sound.c src/story.c
        src/gen/levels.c src/gen/solutions.c src/gen/music.c src/gen/gfx.c src/gen/story_data.c"
-ASM_SRC="src/nes/crt0.s src/nes/ppu.s src/nes/bank.s src/nes/apu.s"
+ASM_SRC="src/nes/crt0.s src/nes/ppu.s src/nes/bank.s src/nes/apu.s src/gen/ill.s"
 OUT=build
 ROM=$OUT/balkoban.nes
 mkdir -p $OUT
@@ -43,7 +48,7 @@ for c in $C_SRC; do
 done
 for s in $ASM_SRC; do
     base=$OUT/$(basename "${s%.s}")
-    ca65 -t nes -I src/nes "$s" -o "$base.o"
+    ca65 -t nes -I src/nes --bin-include-dir src/gen/ill "$s" -o "$base.o"
     OBJS+=("$base.o")
 done
 
@@ -55,7 +60,7 @@ case "$1" in
     snap) tools/.venv/bin/python tools/snap.py $ROM -f 120 -o $OUT/snap.png ;;
     test|test-full)
           PY=tools/.venv/bin/python
-          $PY tools/test_data.py && $PY tools/test_menus.py && $PY tools/test_sound.py && $PY tools/test_story.py &&
+          $PY tools/test_data.py && $PY tools/test_menus.py && $PY tools/test_sound.py && $PY tools/test_ill.py && $PY tools/test_story.py &&
           $PY tools/test_play.py $([ "$1" = test ] && echo --quick) ;;
     fceux) mkdir -p $OUT/shots
            SHOTDIR=$PWD/$OUT/shots fceux --loadlua tools/fceux_smoke.lua $ROM >/dev/null 2>&1

@@ -16,7 +16,7 @@
 .export __STARTUP__ : absolute = 1
 .export _frame_count, _ppu_ctrl, _ppu_mask, _ppu_direct
 .export _pal_buf, _pal_dirty, _vbuf, _vbuf_len
-.export _ppu_wait_nmi, _ppu_on, _ppu_off
+.export _ppu_wait_nmi, _ppu_on, _ppu_off, _irq_split
 
 .include "zeropage.inc"
 
@@ -36,7 +36,11 @@ MMC3_SELECT  = $8000
 MMC3_DATA    = $8001
 MMC3_MIRROR  = $A000
 MMC3_PRGRAM  = $A001
+IRQ_DELAY      = 18        ; see irq
+MMC3_IRQLATCH  = $C000
+MMC3_IRQRELOAD = $C001
 MMC3_IRQOFF  = $E000
+MMC3_IRQON   = $E001
 
 OAM_BUF   = $0200
 VBUF_SIZE = 80          ; must match nes.h; ~14 cycles per byte in the NMI
@@ -62,6 +66,7 @@ _frame_count: .res 1    ; incremented by every NMI
 _ppu_ctrl:    .res 1    ; PPUCTRL shadow (NMI enable bit set by the startup)
 _ppu_mask:    .res 1    ; PPUMASK shadow, applied in the NMI
 _ppu_direct:  .res 1    ; 1 = rendering off, C owns the PPU, NMI skips it
+_irq_split:   .res 1    ; scanline where the IRQ switches the background to $1000 (0 = off)
 _pal_dirty:   .res 1    ; 1 = upload _pal_buf in the next NMI
 _pal_buf:     .res 32
 _vbuf_len:    .res 1    ; bytes used in _vbuf (written last by C = commit)
@@ -158,6 +163,7 @@ reset:
     lda #$A0            ; NMI on, 8x16 sprites, background at $0000
     sta _ppu_ctrl
     sta PPUCTRL         ; NMI on
+    cli                 ; MMC3 IRQ (screen split), enabled per frame by the NMI
 
     jsr _main
 @hang:
@@ -179,6 +185,7 @@ nmi:
 
     lda _ppu_direct
     beq @ppu_ok
+    sta MMC3_IRQOFF     ; no split while the screen is off
     jmp @done           ; C is writing VRAM: don't touch the PPU
 @ppu_ok:
 
@@ -250,6 +257,17 @@ nmi:
     lda _ppu_mask
     sta PPUMASK
 
+    ; screen split: the MMC3 counts scanlines (PPU A12 rises: background at
+    ; $0000, sprites at $1000). Latch N fires at the end of line N - 1; we
+    ; ask for one line early and the handler waits for the next hblank.
+    sta MMC3_IRQOFF     ; acknowledge a pending IRQ
+    ldx _irq_split
+    beq @done
+    dex
+    stx MMC3_IRQLATCH
+    sta MMC3_IRQRELOAD
+    sta MMC3_IRQON
+
 @done:
     jsr snd_update      ; music + effects, every frame even while C owns the PPU
     inc _frame_count
@@ -260,8 +278,21 @@ nmi:
     pla
     rti
 
-irq:
-    sta MMC3_IRQOFF     ; acknowledge and disable (no IRQ users yet)
+irq:                    ; screen split: background patterns from $1000 below
+    pha                 ; fired at ~dot 260 of line _irq_split - 2
+    txa
+    pha
+    ldx #IRQ_DELAY      ; wait ~one line: the write must land between dot 256
+@delay:                 ; (pixels done) and dot 320 (next line's first tiles)
+    dex                 ; of line _irq_split - 1
+    bne @delay
+    lda _ppu_ctrl
+    ora #$10
+    sta PPUCTRL
+    sta MMC3_IRQOFF     ; acknowledge and disable until the next NMI
+    pla
+    tax
+    pla
     rti
 
 ; void ppu_wait_nmi(void) - wait for the next NMI

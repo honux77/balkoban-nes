@@ -21,6 +21,7 @@ typedef u8             bool;
 #define VRAM_AT0  0x23C0u
 
 extern volatile u8 frame_count;   // +1 every NMI
+extern u8 irq_split;      // story screen split scanline (0 = off)
 extern u8 ppu_ctrl;               // PPUCTRL shadow
 extern u8 ppu_mask;               // PPUMASK shadow
 extern u8 ppu_direct;             // 1 while rendering is off
