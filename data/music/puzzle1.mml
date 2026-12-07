@@ -1,0 +1,24 @@
+; PUZZLE 1 - original tune, swing shuffle in C (Dr. Mario-ish feel)
+; grid: l12 = triplet eighth; a swung pair is "x6 y12" (2:1)
+#order 4
+#title PUZZLE 1
+#tempo 150
+#loop yes
+
+; --- melody: A section (C C F C Dm G C G7) ---
+B v12 @1 q6 o5
+B e6 g12 >c6< g12 a6 g12 e4 | d6 e12 g6 e12 c4 r4 | f6 a12 >c6< a12 b-6 a12 f4 | e6 g12 e6 d12 c2
+B d6 f12 a6 f12 >d6 c12< a4 | b6 >d12< g6 b12 >d6 c12< b4 | >c6< g12 e6 g12 >c6 e12 d6 c12< | b6 a12 g6 f12 d4 r4
+; --- melody: B section (Am F Dm G Am F D7 G7) ---
+B a6 >c12 e6 c12< a6 g+12 a4 | f6 a12 >c6< a12 f6 e12 f4 | d6 f12 a6 >d12< a6 f12 d4 | g6 b12 >d6 f12 e6 d12< b4
+B >c6< a12 >e6 c12< a6 >c12 e4< | >f6 e12 d6 c12< a6 >c12< f4 | f+6 a12 >d6 c12< a6 f+12 d4 | g6 a12 b6 >d12 f6 e12 d6< b12
+
+; --- boogie bass ---
+C v13 @3 q5 o2
+C c6 e12 g6 a12 b-6 a12 g6 e12 | c6 e12 g6 a12 b-6 a12 g6 e12 | f6 a12 >c6 d12 e-6 d12 c6< a12 | c6 e12 g6 a12 b-6 a12 g6 e12
+C d6 f12 a6 b12 >c6< b12 a6 f12 | g6 b12 >d6 e12 f6 e12 d6< b12 | c6 e12 g6 a12 b-6 a12 g6 e12 | g6 b12 >d6 e12 f6 e12 d6< b12
+C a6 >c12 e6 f+12 g6 f+12 e6 c12< | f6 a12 >c6 d12 e-6 d12 c6< a12 | d6 f12 a6 b12 >c6< b12 a6 f12 | g6 b12 >d6 e12 f6 e12 d6< b12
+C a6 >c12 e6 f+12 g6 f+12 e6 c12< | f6 a12 >c6 d12 e-6 d12 c6< a12 | d6 f+12 a6 b12 >c6< b12 a6 f+12 | g6 b12 >d6 e12 f6 e12 d6< b12
+
+; --- drums: kick / hat / snare / hat, swung ---
+A [k6 x12 y6 x12 k6 x12 y6 x12]16

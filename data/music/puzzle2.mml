@@ -1,0 +1,23 @@
+; PUZZLE 2 - original tune, brisk minor folk dance in A minor (Tetris-ish feel)
+#order 5
+#title PUZZLE 2
+#tempo 160
+#loop yes
+
+; --- melody: A section (Am E Am E Am Dm E Am) ---
+B v12 @1 q7 o5 l8
+B a b >c e d4 c< b | g+4 e4 b4 g+ e | a >c e a g f e d< | >c4< b4 g+2
+B e a >c< a e a >c e< | >d4 f e d c< a4 | b >c d< b g+4 b4 | a2 >e d c< b
+; --- melody: B section, relative major (F C G C F C Dm-E Am) ---
+B >c4< a f c4 f a | g4 e c e4 g4 | b >d g f e d c< b | >c4< g4 e4 r4
+B a >c f e d c< a >c< | g4 >c4 e4 d c< | >d f e d c< b g+ e | a2 r2
+
+; --- oom-pah bass ---
+C v13 @3 q5 o2 l8
+C [a >a< e >a<]2 | [e >e< b >e<]2 | [a >a< e >a<]2 | [e >e< b >e<]2
+C [a >a< e >a<]2 | [d >d< a >d<]2 | [e >e< b >e<]2 | [a >a< e >a<]2
+C [f >f< c >f<]2 | [c >c< g >c<]2 | [g >g< d >g<]2 | [c >c< g >c<]2
+C [f >f< c >f<]2 | [c >c< g >c<]2 | d >d< a >d< e >e< b >e< | [a >a< e >a<]2
+
+; --- drums ---
+A [k8 x8 y8 x8 k8 x8 y8 x8]15 k8 x8 y8 y16 y16 k8 y8 y8 y8

@@ -1,0 +1,46 @@
+Author: Honux
+Collection: balkoban originals
+Copyright: (c) 2026 Honux
+
+Original levels made for balkoban: tutorials that introduce one idea each.
+
+########
+#@ $  .#
+########
+Title: PUSH
+Note: WALK INTO A BOX TO PUSH IT
+
+######
+#@   #
+# $  #
+#  ###
+#  .#
+####
+Title: TURN
+Note: GET BEHIND A BOX TO TURN IT
+
+#######
+#..   #
+#  $$@#
+#     #
+#######
+Title: ORDER
+Note: BOXES CAN'T PUSH BOXES
+
+#######
+#     #
+# $ # #
+#   . #
+#@    #
+#######
+Title: WALLS
+Note: A BOX ON A WALL STAYS THERE
+
+  #####
+###   #
+#. $# #
+#  $  #
+#.  @##
+#####
+Title: TWO GOALS
+Note: WRONG PUSH? A OR SPACE: UNDO

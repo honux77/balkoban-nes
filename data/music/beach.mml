@@ -1,0 +1,24 @@
+; SUMMER SHORE - original tune for the beach epilogue
+; 4/4 F major: light island beat, off-beat chords, bouncing bass
+#order 14
+#title SUMMER SHORE
+#tempo 132
+#loop yes
+
+B v12 @2 q7
+B o5 c8 f8 a8 o6 c8 r8 o5 a8 g8 f8  o5 a4 g8 f8 d4 r4  o5 d8 f8 b-8 o6 d8 r8 c8 o5 b-8 a8  o5 g4. a8 g4 r4
+B o5 c8 f8 a8 o6 c8 r8 d8 c8 o5 a8  o6 c4 o5 a8 e8 a4 r4  o5 b-8 a8 g8 f8 g8 a8 b-8 g8  o5 f2. r4
+B o5 d4 f8 b-8 o6 d4 c8 o5 b-8  o5 a4 g8 e8 c4 r4  o5 e8 a8 o6 c8 e8 r8 d8 c8 o5 a8  o5 b-4 a8 f8 d4 r4
+B o5 g8 b-8 o6 d8 f8 r8 e8 d8 o5 b-8  o6 c4 o5 b-8 g8 e4 r4  o5 f8 a8 o6 c8 f8 e8 c8 o5 a8 g8  o5 f2 r2
+
+A v8 @1 q4
+A k8 o4 a8 x8 o5 c8 y8 o4 a8 x8 o5 c8  k8 o4 f8 x8 o4 a8 y8 o4 f8 x8 o4 a8  k8 o4 f8 x8 o4 b-8 y8 o4 f8 x8 o4 b-8  k8 o4 e8 x8 o4 g8 y8 o4 e8 x8 o4 g8
+A k8 o4 a8 x8 o5 c8 y8 o4 a8 x8 o5 c8  k8 o4 e8 x8 o4 a8 y8 o4 e8 x8 o4 a8  k8 o4 f8 x8 o4 b-8 y8 o4 e8 x8 o4 g8  k8 o4 a8 x8 o5 c8 y8 o4 a8 x8 o5 c8
+A k8 o4 f8 x8 o4 b-8 y8 o4 f8 x8 o4 b-8  k8 o4 e8 x8 o4 g8 y8 o4 e8 x8 o4 g8  k8 o4 e8 x8 o4 a8 y8 o4 e8 x8 o4 a8  k8 o4 f8 x8 o4 a8 y8 o4 f8 x8 o4 a8
+A k8 o4 g8 x8 o4 b-8 y8 o4 g8 x8 o4 b-8  k8 o4 e8 x8 o4 g8 y8 o4 e8 x8 o4 g8  k8 o4 a8 x8 o5 c8 y8 o4 a8 x8 o5 c8  k8 o4 a8 x8 o5 c8 y8 o4 a8 x8 o5 c8
+
+C v12 @1 q5
+C o2 f4. o3 c8 o2 f4 o3 c4  o2 d4. o2 a8 o2 d4 o2 a4  o2 b-4. o3 f8 o2 b-4 o3 f4  o3 c4. o2 g8 o3 c4 o2 g4
+C o2 f4. o3 c8 o2 f4 o3 c4  o2 a4. o3 e8 o2 a4 o3 e4  o2 b-4 o3 f4 o3 c4 o2 g4  o2 f4. o3 c8 o2 f4 o3 c4
+C o2 b-4. o3 f8 o2 b-4 o3 f4  o3 c4. o2 g8 o3 c4 o2 g4  o2 a4. o3 e8 o2 a4 o3 e4  o2 d4. o2 a8 o2 d4 o2 a4
+C o2 g4. o3 d8 o2 g4 o3 d4  o3 c4. o2 g8 o3 c4 o2 g4  o2 f4. o3 c8 o2 f4 o3 c4  o2 f4 o3 c4 o2 f2

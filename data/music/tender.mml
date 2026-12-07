@@ -1,0 +1,24 @@
+; STRAWBERRY MILK - original tune for the story scenes
+; 3/4 A major: music-box waltz for the warm moments
+#order 11
+#title STRAWBERRY MILK
+#tempo 100
+#loop yes
+
+B v12 @2 q8
+B o5 c+4 e4 a4  o5 g+2 e4  o5 f+4 a4 o6 c+4  o5 b2 a4
+B o5 a4 g+4 a4  o5 e2.  o5 f+4 e4 d4  o5 e4 d4 o4 b4
+B o4 a4 o5 c+4 f+4  o5 e2 c+4  o5 d4 f+4 a4  o5 a2 e4
+B o5 d4 f+4 b4  o5 b4 a4 g+4  o5 a2.  r2.
+
+A v8 @2 q8
+A o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8  o3 e8 o3 b8 o4 e8 o4 g+8 o4 b8 o4 g+8  o3 f+8 o4 c+8 o4 f+8 o4 a8 o5 c+8 o4 a8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8
+A o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8  o3 e8 o3 b8 o4 e8 o4 g+8 o4 b8 o4 g+8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8  o3 e8 o3 b8 o4 e8 o4 g+8 o4 b8 o4 g+8
+A o3 f+8 o4 c+8 o4 f+8 o4 a8 o5 c+8 o4 a8  o3 c+8 o3 g+8 o4 c+8 o4 e8 o4 g+8 o4 e8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8
+A o3 b8 o4 f+8 o4 b8 o5 d8 o5 f+8 o5 d8  o3 e8 o3 b8 o4 e8 o4 g+8 o4 b8 o4 g+8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8
+
+C v11 @2 q6
+C o2 a4 o2 e4 o3 a4  o2 e4 o2 b4 o3 e4  o2 f+4 o3 c+4 o3 f+4  o2 d4 o2 a4 o3 d4
+C o2 a4 o2 e4 o3 a4  o2 e4 o2 b4 o3 e4  o2 d4 o2 a4 o3 d4  o2 e4 o2 b4 o3 e4
+C o2 f+4 o3 c+4 o3 f+4  o2 c+4 o2 g+4 o3 c+4  o2 d4 o2 a4 o3 d4  o2 a4 o2 e4 o3 a4
+C o2 b4 o2 f+4 o3 b4  o2 e4 o2 b4 o3 e4  o2 a4 o2 e4 o3 a4  o2 a4 o2 e4 o3 a4

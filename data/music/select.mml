@@ -1,0 +1,16 @@
+; SELECT - original tune for the stage select, strolling around town in G major
+#order 3
+#title STAGE SELECT
+#tempo 120
+#loop yes
+
+; G | Em | C | D | G | Em | Am D | G
+B v11 @1 q5 o5 l8
+B d g b g >d4< b4 | e g b >e d4< b4 | c e g >c< b4 g4 | a f+ d f+ a4 r4
+B b >d g d< b4 g4 | g >e d< b g4 e4 | a >c e< d4 f+ a >c< | b2 r4 d4
+
+C v12 @3 q4 o2 l4
+C g b >d< b | e g b g | c e g e | d f+ a f+
+C g b >d< b | e g b >e< | a >c< d f+ | g d g2
+
+A [k8 x8 r8 x8 y8 x8 r8 x8]8

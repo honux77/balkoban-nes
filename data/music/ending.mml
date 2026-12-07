@@ -1,0 +1,24 @@
+; MOONLIT CITY - original tune for the story scenes
+; 4/4 D major: the night view from the warehouse roof
+#order 13
+#title MOONLIT CITY
+#tempo 80
+#loop yes
+
+B v12 @2 q8
+B o5 f+2 e4 d4  o5 e2. o4 a4  o5 d4 c+4 d4 f+4  o5 e1
+B o5 d2 o4 b4 o5 d4  o5 c+4 d4 f+4 a4  o5 g2 f+4 e4  o5 e2. r4
+B o5 f+4 d4 o4 b4 o5 d4  o5 e2 d4 o4 b4  o5 a4 f+4 d4 f+4  o5 e1
+B o5 d4 e4 f+4 g4  o5 a2 g4 e4  o5 f+2. e4  o5 d1
+
+A v8 @2 q8
+A o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8 o4 d8 o3 a8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8 o4 a8 o4 e8  o3 b8 o4 f+8 o4 b8 o5 d8 o5 f+8 o5 d8 o4 b8 o4 f+8  o3 f+8 o4 c+8 o4 f+8 o4 a8 o5 c+8 o4 a8 o4 f+8 o4 c+8
+A o3 g8 o4 d8 o4 g8 o4 b8 o5 d8 o4 b8 o4 g8 o4 d8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8 o4 d8 o3 a8  o3 e8 o3 b8 o4 e8 o4 g8 o4 b8 o4 g8 o4 e8 o3 b8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8 o4 a8 o4 e8
+A o3 b8 o4 f+8 o4 b8 o5 d8 o5 f+8 o5 d8 o4 b8 o4 f+8  o3 g8 o4 d8 o4 g8 o4 b8 o5 d8 o4 b8 o4 g8 o4 d8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8 o4 d8 o3 a8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8 o4 a8 o4 e8
+A o3 g8 o4 d8 o4 g8 o4 b8 o5 d8 o4 b8 o4 g8 o4 d8  o3 a8 o4 e8 o4 a8 o5 c+8 o5 e8 o5 c+8 o4 a8 o4 e8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8 o4 d8 o3 a8  o3 d8 o3 a8 o4 d8 o4 f+8 o4 a8 o4 f+8 o4 d8 o3 a8
+
+C v11 @0 q7
+C o2 d2 o2 a2  o2 c+2 o2 e2  o2 b2 o2 f+2  o2 f+2 o3 c+2
+C o2 g2 o3 d2  o2 f+2 o2 a2  o2 e2 o2 b2  o2 a2 o2 e2
+C o2 b2 o2 f+2  o2 g2 o3 d2  o2 d2 o2 a2  o2 a2 o2 e2
+C o2 g2 o3 d2  o2 a2 o2 e2  o2 d2 o2 a2  o2 d2 o2 a2

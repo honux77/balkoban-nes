@@ -1,0 +1,24 @@
+; OPENING - original tune for the story scenes
+; 4/4 F major: piano arpeggios, a hopeful morning
+#order 2
+#title OPENING
+#tempo 88
+#loop yes
+
+B v12 @2 q8
+B o5 c2 o4 a4 f4  o4 g2. e4  o4 f4 a4 o5 d4 c4  o4 b-2 a4 g4
+B o4 a2 o5 c4 f4  o5 e2 d4 c4  o5 d4 c4 o4 b-4 a4  o4 g1
+B o4 a4 o5 d4 f4 e4  o5 d2 c4 o4 b-4  o4 a4 o5 c4 f4 a4  o5 g2. r4
+B o5 b-4 a4 g4 f4  o5 f2 d4 f4  o5 e2 g4 e4  o5 f1
+
+A v8 @2 q8
+A o3 f8 o4 c8 o4 f8 o4 a8 o5 c8 o4 a8 o4 f8 o4 c8  o3 c8 o3 g8 o4 c8 o4 e8 o4 g8 o4 e8 o4 c8 o3 g8  o3 d8 o3 a8 o4 d8 o4 f8 o4 a8 o4 f8 o4 d8 o3 a8  o3 b-8 o4 f8 o4 b-8 o5 d8 o5 f8 o5 d8 o4 b-8 o4 f8
+A o3 f8 o4 c8 o4 f8 o4 a8 o5 c8 o4 a8 o4 f8 o4 c8  o3 c8 o3 g8 o4 c8 o4 e8 o4 g8 o4 e8 o4 c8 o3 g8  o3 b-8 o4 f8 o4 b-8 o5 d8 o5 f8 o5 d8 o4 b-8 o4 f8  o3 c8 o3 g8 o4 c8 o4 e8 o4 g8 o4 e8 o4 c8 o3 g8
+A o3 d8 o3 a8 o4 d8 o4 f8 o4 a8 o4 f8 o4 d8 o3 a8  o3 b-8 o4 f8 o4 b-8 o5 d8 o5 f8 o5 d8 o4 b-8 o4 f8  o3 f8 o4 c8 o4 f8 o4 a8 o5 c8 o4 a8 o4 f8 o4 c8  o3 c8 o3 g8 o4 c8 o4 e8 o4 g8 o4 e8 o4 c8 o3 g8
+A o3 g8 o4 d8 o4 g8 o4 b-8 o5 d8 o4 b-8 o4 g8 o4 d8  o3 b-8 o4 f8 o4 b-8 o5 d8 o5 f8 o5 d8 o4 b-8 o4 f8  o3 c8 o3 g8 o4 c8 o4 e8 o4 g8 o4 e8 o4 c8 o3 g8  o3 f8 o4 c8 o4 f8 o4 a8 o5 c8 o4 a8 o4 f8 o4 c8
+
+C v11 @0 q7
+C o2 f2 o3 c2  o2 e2 o2 g2  o2 d2 o2 a2  o2 b-2 o2 f2
+C o2 f2 o3 c2  o2 c2 o2 g2  o2 b-2 o2 f2  o2 c2 o2 g2
+C o2 d2 o2 a2  o2 b-2 o2 f2  o2 f2 o3 c2  o2 c2 o2 g2
+C o2 g2 o3 d2  o2 b-2 o2 f2  o2 c2 o2 g2  o2 f2 o3 c2

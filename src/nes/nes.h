@@ -36,4 +36,9 @@ void vram_addr(u16 addr);
 void vram_fill(u16 addr, u8 val, u16 n);
 void vram_write(u16 addr, const u8* src, u16 n);
 
+// bank.s - MMC3 PRG banks. Data banks are mapped at $A000.
+extern u8 bank_a000;   // bank currently mapped at $A000 by main code
+void bank_set_a000(u8 bank);
+void bank_copy(u8 bank, const void* src, void* dst, u16 n);   // src in $A000-$BFFF
+
 #endif

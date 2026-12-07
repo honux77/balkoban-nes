@@ -1,0 +1,17 @@
+; TITLE - original tune, warm and slightly odd in F major (EarthBound-ish feel)
+#order 1
+#title TITLE
+#tempo 100
+#loop yes
+
+; Fmaj7 | Em7 A7 | Dm7 | G7 | Bbmaj7 | A7 | Gm7 C7 | F
+B v11 @2 q7 o5 l8
+B c4 e f a4 g e | g4 d e c+4 e4 | f a >c e d4 c4< | b4 a g f2
+B d f a >d c4< a4 | c+ e g b- a4 e4 | d4 b- g e4 c4 | f2 r4 c4
+
+C v12 @2 q7 o3 l4
+C f a >c< a | e b a >c+< | d f a f | g b >d< b
+C b- >d f d< | a >c+ e c+< | g b- c e | f c f2
+
+A v8 @2 q8 o4
+A a2 e2 | g2 g2 | f2 a2 | f2 f2 | a2 a2 | g2 g2 | f2 e2 | a2 a2

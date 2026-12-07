@@ -1,0 +1,20 @@
+; PUZZLE 3 - original tune, a slightly odd little waltz in D major (EarthBound-ish feel)
+#order 6
+#title PUZZLE 3
+#tempo 168
+#loop yes
+
+; 3/4: D D Em A7 Bm G E7 A7 | D F#7 Bm D7 G Gm D-A7 D
+B v12 @1 q6 o5 l8
+B f+4 a >d4< a | f+ e d4 r4 | g4 b >e4< d | c+ e g b a4
+B b4 >d f+4 e | d c+< b4 g4 | g+4 b >d4< b | a4. r4.
+B a4 f+ d4 f+ | a+4 >c+ e4 c+< | >d4 c+< b4 f+ | a4 >c< a4 f+
+B g4 b >d4< b | b-4 g d4 b- | a f+ d e g c+ | d4. r4.
+
+C v12 @3 q4 o2 l4
+C d a a | d a a | e b b | a >e e<
+C b >f+ f+< | g >d d< | e b b | a >e e<
+C d a a | f+ >c+ c+< | b >f+ f+< | d a a
+C g >d d< | g >d d< | d a >c+< | d a d
+
+A [k4 x4 x4 k4 x4 y4]8

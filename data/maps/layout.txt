@@ -1,0 +1,152 @@
+# balkoban chapter layout - drafted by tools/curate.py, safe to edit by hand
+# "= NAME" starts a chapter; level ids are <file tag>#<index in file>
+# columns after "#": boxes, optimal pushes, PAR moves, difficulty score
+# "#x" lines are levels left out of the game (8 easiest kept per chapter; see docs/stages.md)
+
+= FIRST STEPS
+0#1    # b1 p3 par4 s3.3  PUSH
+0#2    # b1 p3 par6 s3.8  TURN
+0#4    # b1 p3 par9 s3.8  WALLS
+0#3    # b2 p6 par21 s7.7  ORDER
+0#5    # b2 p7 par22 s9.0  TWO GOALS
+1#1    # b2 p5 par22 s6.1  Level 1 Start
+1#2    # b2 p5 par25 s6.2  Level 2 Duh! - for David W. Skinner
+1#3    # b2 p6 par34 s7.5  Level 3
+#x 1#4    # b3 p7 par28 s8.2  Level 4
+#x 1#49   # b3 p8 par49 s9.8  Level 49
+
+= LOADING DOCK
+1#6    # b4 p7 par36 s9.9  Level 6
+1#5    # b3 p12 par58 s10.8  Level 5
+1#7    # b2 p14 par69 s11.4  Level 7
+1#69   # b3 p11 par88 s11.3  Level 69
+1#16   # b3 p15 par82 s12.0  Level 16
+1#14   # b4 p10 par35 s11.8  Level 14
+1#11   # b3 p14 par47 s12.1  Level 11
+#x 1#15   # b3 p13 par63 s12.7  Level 15 Take it down
+1#42   # b4 p9 par37 s12.6  Level 42 Don't panic
+#x 1#10   # b3 p15 par51 s13.2  Level 10
+
+= BACK ALLEY
+1#17   # b2 p19 par67 s13.2  Level 17
+1#18   # b2 p21 par81 s13.5  Level 18 Big German boot
+1#36   # b2 p22 par64 s13.7  Level 36
+1#50   # b3 p17 par65 s13.5  Level 50
+1#33   # b3 p15 par93 s14.1  Level 33
+1#9    # b3 p11 par36 s13.8  Level 9
+1#70   # b4 p10 par55 s14.2  Level 70 Pufi square
+#x 1#41   # b3 p14 par68 s14.6  Level 41 Two halves
+1#54   # b4 p12 par64 s14.5  Level 54
+#x 1#48   # b3 p16 par98 s14.9  Level 48 Move it 2
+
+= STOREROOM
+1#31   # b5 p7 par18 s15.1  Level 31
+2#1    # b5 p7 par47 s15.2  Level 1 Baffling
+1#71   # b4 p15 par56 s15.3  Level 71 Pufi square 2
+1#8    # b3 p19 par73 s15.3  Level 8 Pour Aymeric
+1#13   # b3 p17 par50 s15.7  Level 13
+1#28   # b4 p16 par61 s15.5  Level 28
+1#12   # b3 p19 par57 s15.9  Level 12
+#x 1#20   # b3 p18 par65 s16.1  Level 20
+1#63   # b4 p14 par50 s16.0  Level 63
+#x 1#34   # b4 p16 par71 s16.1  Level 34
+
+= THE CELLAR
+1#83   # b5 p10 par43 s16.2  Level 83 Fix one 2
+1#55   # b4 p14 par80 s16.6  Level 55
+1#30   # b4 p16 par47 s16.9  Level 30 Magic box
+1#32   # b3 p27 par94 s16.7  Level 32
+1#35   # b3 p21 par90 s17.2  Level 35
+1#39   # b4 p18 par92 s17.0  Level 39
+1#40   # b5 p13 par86 s17.3  Level 40
+1#84   # b4 p16 par99 s17.3  Level 84 Pairs
+#x 1#44   # b4 p17 par70 s17.3  Level 44
+#x 1#94   # b4 p18 par97 s17.8  Level 94
+
+= CRATE YARD
+1#23   # b4 p20 par58 s18.0  Level 23
+1#24   # b4 p16 par62 s18.3  Level 24
+1#19   # b3 p26 par85 s18.4  Level 19
+1#53   # b5 p11 par24 s18.3  Level 53
+1#29   # b4 p22 par79 s18.7  Level 29 Move it
+1#58   # b3 p31 par86 s18.6  Level 58
+1#26   # b5 p15 par58 s19.1  Level 26 Just push
+1#64   # b4 p26 par95 s19.6  Level 64 Line up
+#x 1#21   # b3 p31 par93 s19.6  Level 21
+#x 1#72   # b4 p21 par111 s19.8  Level 72
+
+= NARROW HALLS
+1#87   # b3 p31 par174 s19.8  Level 87
+1#45   # b3 p33 par89 s19.9  Level 45
+1#56   # b4 p27 par121 s20.2  Level 56 Tiny square
+1#46   # b3 p35 par117 s19.9  Level 46
+1#95   # b3 p30 par111 s20.3  Level 95
+1#68   # b4 p26 par98 s20.3  Level 68
+1#57   # b4 p25 par91 s20.4  Level 57
+#x 1#86   # b3 p34 par154 s20.8  Level 86 How do I do it
+1#22   # b3 p37 par89 s20.7  Level 22
+#x 1#51   # b4 p30 par129 s20.9  Level 51
+
+= IRON GATES
+1#47   # b3 p36 par122 s21.0  Level 47
+1#43   # b3 p37 par110 s21.3  Level 43 Fix one
+1#38   # b4 p28 par84 s21.7  Level 38
+1#79   # b4 p28 par131 s21.5  Level 79
+1#37   # b9 p10 par41 s22.0  Level 37
+1#52   # b4 p32 par84 s21.7  Level 52
+1#62   # b4 p28 par149 s22.1  Level 62
+#x 1#78   # b4 p31 par129 s22.3  Level 78
+1#81   # b5 p32 par135 s22.1  Level 81
+#x 1#88   # b4 p32 par189 s22.4  Level 88
+
+= BIG DEPOT
+1#82   # b4 p37 par123 s22.7  Level 82
+1#27   # b3 p45 par124 s23.3  Level 27 Tribute to Monry
+2#7    # b4 p39 par134 s24.1  Level 7 Rock Festival
+1#25   # b6 p14 par53 s23.4  Level 25
+1#85   # b8 p18 par93 s25.1  Level 85
+1#74   # b4 p31 par179 s24.4  Level 74
+1#89   # b5 p30 par126 s25.3  Level 89
+#x 1#96   # b6 p30 par115 s26.3  Level 96
+1#90   # b4 p40 par155 s25.7  Level 90
+#x 2#3    # b4 p41 par203 s26.5  Level 3
+
+= PUZZLE BOX
+2#23   # b6 p30 par180 s26.5  Level 23
+2#18   # b7 p18 par91 s26.7  Level 18 Baffling 2
+1#91   # b3 p50 par238 s27.0  Level 91
+1#73   # b6 p26 par113 s26.9  Level 73 Strange tree
+2#12   # b4 p44 par136 s27.1  Level 12
+1#66   # b5 p31 par120 s27.1  Level 66
+2#2    # b7 p19 par142 s27.4  Level 2
+#x 1#76   # b5 p39 par155 s27.6  Level 76
+1#93   # b5 p27 par93 s27.5  Level 93
+#x 1#75   # b4 p46 par171 s27.9  Level 75
+
+= MAZE OF CRATES
+1#77   # b5 p40 par124 s28.5  Level 77
+2#4    # b4 p50 par225 s29.0  Level 4
+1#97   # b6 p34 par145 s29.2  Level 97
+1#61   # b4 p50 par217 s29.1  Level 61
+1#59   # b4 p59 par165 s29.7  Level 59
+1#80   # b4 p59 par180 s29.4  Level 80
+2#5    # b4 p55 par205 s30.3  Level 5
+#x 1#65   # b5 p47 par173 s31.4  Level 65
+2#8    # b4 p60 par242 s30.7  Level 8
+#x 2#19   # b5 p51 par212 s31.9  Level 19 Puppy
+
+= FINAL PUSH
+1#92   # b5 p55 par317 s33.2  Level 92
+2#11   # b5 p57 par226 s34.1  Level 11 Stairs
+2#29   # b5 p56 par218 s34.5  Level 29
+2#32   # b5 p60 par388 s34.2  Level 32
+2#17   # b5 p63 par481 s35.9  Level 17
+1#60   # b4 p72 par313 s35.7  Level 60
+2#24   # b6 p55 par198 s37.8  Level 24
+2#27   # b5 p72 par352 s38.4  Level 27
+#x 1#67   # b6 p? par261 s?  Level 67
+#x 2#10   # b6 p69 par391 s40.8  Level 10
+#x 2#26   # b5 p81 par457 s41.9  Level 26
+#x 2#6    # b6 p89 par467 s46.5  Level 6 Easy-going
+#x 2#25   # b6 p114 par512 s51.3  Level 25
+#x 2#13   # b6 p109 par345 s51.5  Level 13

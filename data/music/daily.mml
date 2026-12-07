@@ -1,0 +1,24 @@
+; WAREHOUSE DAYS - original tune for the story scenes
+; 4/4 C major: walking bass, off-beat chords, light steps
+#order 10
+#title WAREHOUSE DAYS
+#tempo 126
+#loop yes
+
+B v12 @1 q6
+B o5 e8 g8 r8 g8 a8 g8 e8 c8  o5 d4 c8 o4 a8 o5 c4 r4  o5 c8 f8 r8 f8 a8 g8 f8 c8  o5 d4. o4 b8 o5 d2
+B o5 e8 g8 r8 g8 o6 c8 o5 b8 a8 g8  o5 a4 e8 c8 e4 r4  o5 f8 e8 d8 c8 d4 f4  o5 g2 r2
+B o5 a4 a8 g8 f4 c4  o5 b4 b8 a8 g4 d4  o5 g8 e8 g8 b8 o6 e4 o5 b4  o5 a2. r4
+B o5 f8 a8 o6 d8 c8 o5 a4 f4  o5 g8 b8 o6 d8 c8 o5 b4 g4  o5 e8 g8 o6 c8 o5 g8 e8 g8 o6 c4  o6 c2 r2
+
+A v8 @1 q4
+A r8 o4 e8 r8 o4 g8 r8 o4 e8 r8 o4 g8  r8 o4 c8 r8 o4 e8 r8 o4 c8 r8 o4 e8  r8 o4 a8 r8 o4 c8 r8 o4 a8 r8 o4 c8  r8 o4 b8 r8 o4 d8 r8 o4 b8 r8 o4 d8
+A r8 o4 e8 r8 o4 g8 r8 o4 e8 r8 o4 g8  r8 o4 c8 r8 o4 e8 r8 o4 c8 r8 o4 e8  r8 o4 f8 r8 o4 a8 r8 o4 f8 r8 o4 a8  r8 o4 b8 r8 o4 d8 r8 o4 b8 r8 o4 d8
+A r8 o4 a8 r8 o4 c8 r8 o4 a8 r8 o4 c8  r8 o4 b8 r8 o4 d8 r8 o4 b8 r8 o4 d8  r8 o4 g8 r8 o4 b8 r8 o4 g8 r8 o4 b8  r8 o4 c8 r8 o4 e8 r8 o4 c8 r8 o4 e8
+A r8 o4 f8 r8 o4 a8 r8 o4 f8 r8 o4 a8  r8 o4 b8 r8 o4 d8 r8 o4 b8 r8 o4 d8  r8 o4 e8 r8 o4 g8 r8 o4 e8 r8 o4 g8  r8 o4 e8 r8 o4 g8 r8 o4 e8 r8 o4 g8
+
+C v12 @1 q5
+C o2 c4 o2 g4 o3 c4 o2 g4  o2 a4 o2 e4 o3 a4 o2 e4  o2 f4 o3 c4 o3 f4 o3 c4  o2 g4 o3 d4 o3 g4 o3 d4
+C o2 c4 o2 g4 o3 c4 o2 g4  o2 a4 o2 e4 o3 a4 o2 e4  o2 d4 o2 a4 o3 d4 o2 a4  o2 g4 o3 d4 o3 g4 o3 d4
+C o2 f4 o3 c4 o3 f4 o3 c4  o2 g4 o3 d4 o3 g4 o3 d4  o2 e4 o2 b4 o3 e4 o2 b4  o2 a4 o2 e4 o3 a4 o2 e4
+C o2 d4 o2 a4 o3 d4 o2 a4  o2 g4 o3 d4 o3 g4 o3 d4  o2 c4 o2 g4 o3 c4 o2 g4  o2 c4 o2 g4 o3 c4 o2 g4
