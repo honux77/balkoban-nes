@@ -10,12 +10,15 @@ Canvas: 256x144 (32x18 tiles), screen rows 2-19 above the text box.
 Source per illustration NAME, first found:
   1. art/ill/NAME.png       NES pixel art (redrawn). Converted exactly; it must
                             follow the rules below (tools/illcheck.py checks).
-  2. ../balkoban/story/ill/NAME.png  the MSX original, auto-converted:
+  2. art/ill/gen/NAME.png   pixel art made for the NES by tools/ill_imagegen.py
+                            (OpenAI image API), auto-converted as in 3 but
+                            scaled with a box filter and no colour boost.
+  3. ../balkoban/story/ill/NAME.png  the MSX original, auto-converted:
                             crop + scale, 4 palettes fitted per 16x16 block,
                             similar tiles merged until the tile budget fits.
                             The result is also written to art/ill/auto/NAME.png
                             as a base to redraw on.
-  3. src/gen/ill/NAME.bin   data converted earlier (originals are not in git)
+  4. src/gen/ill/NAME.bin   data converted earlier (originals are not in git)
 
 NES rules: colours from the NES palette; colour 0 is black (0x0F) everywhere;
 each 16x16 block uses black + at most 3 colours, and all blocks together use
@@ -73,7 +76,7 @@ def to_lab(rgb):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
-def fit(im):
+def fit(im, method=Image.LANCZOS):
     """Centre-crop to 16:9 and scale to 256x144."""
     im = im.convert('RGB')
     ar = W / H
@@ -83,7 +86,7 @@ def fit(im):
     else:
         h = round(im.width / ar)
         im = im.crop((0, (im.height - h) // 2, im.width, (im.height - h) // 2 + h))
-    return im.resize((W, H), Image.LANCZOS)
+    return im.resize((W, H), method)
 
 
 def blocks(a):
@@ -187,12 +190,14 @@ def reduce_tiles(pat, tlab, budget):
     return uniq[choice]
 
 
-def auto_convert(path):
+def auto_convert(path, boost=True):
     """MSX original -> (palettes as NES codes, block palette (9,16), idx (144,256))"""
     # the originals are soft pastels: stretch contrast and saturation first, or
     # most of the picture lands on the same pale pink and grey NES colours
-    im = ImageOps.autocontrast(fit(Image.open(path)), cutoff=1)
-    im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.2)).enhance(1.6)
+    im = fit(Image.open(path), Image.BOX if not boost else Image.LANCZOS)
+    if boost:
+        im = ImageOps.autocontrast(im, cutoff=1)
+        im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.2)).enhance(1.6)
     rgb = np.asarray(im)
     lab = to_lab(rgb)
     near = ((lab[..., None, :] - LAB) ** 2).sum(-1).argmin(-1)         # (144,256) colour index
@@ -428,6 +433,7 @@ def ill_names():
 
 def convert(name, log=print):
     redraw = os.path.join(ART, name + '.png')
+    gen = os.path.join(ART, 'gen', name + '.png')
     orig = os.path.join(MSX, 'story', 'ill', name + '.png')
     binp = os.path.join(OUT, name + '.bin')
     if os.path.exists(redraw):
@@ -438,13 +444,15 @@ def convert(name, log=print):
                      + '; '.join(p[2] for p in probs[:3]) + msg)
         data = build_bin(codes, bpal, idx, split)
         src = 'art (exact), ' + msg
-    elif os.path.exists(orig):
-        codes, bpal, idx, _ = auto_convert(orig)
+    elif os.path.exists(gen) or os.path.exists(orig):
+        boost = not os.path.exists(gen)
+        codes, bpal, idx, _ = auto_convert(orig if boost else gen, boost)
         idx, split = auto_fit_budget(codes, bpal, idx)
         data = build_bin(codes, bpal, idx, split)
         os.makedirs(os.path.join(ART, 'auto'), exist_ok=True)
         preview_of(data).save(os.path.join(ART, 'auto', name + '.png'))
-        src = f'auto from the MSX original, split {split}, tiles {data[1]}+{data[2]}'
+        src = (f'auto from the {"MSX original" if boost else "generated pixel art"}, '
+               f'split {split}, tiles {data[1]}+{data[2]}')
     elif os.path.exists(binp):
         log(f'  ill {name:9s} kept (no source)')
         return open(binp, 'rb').read()
