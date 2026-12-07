@@ -32,7 +32,7 @@ if [ -x tools/.venv/bin/python ]; then
 fi
 
 echo "=== Building ROM ==="
-C_SRC="src/main.c src/video.c src/ctrl.c src/progress.c src/menu.c src/play.c src/sound.c src/story.c
+C_SRC="src/main.c src/video.c src/ctrl.c src/progress.c src/save.c src/menu.c src/play.c src/sound.c src/story.c
        src/gen/levels.c src/gen/solutions.c src/gen/music.c src/gen/gfx.c src/gen/story_data.c"
 ASM_SRC="src/nes/crt0.s src/nes/ppu.s src/nes/bank.s src/nes/apu.s src/gen/ill.s"
 OUT=build
@@ -60,7 +60,7 @@ case "$1" in
     snap) tools/.venv/bin/python tools/snap.py $ROM -f 120 -o $OUT/snap.png ;;
     test|test-full)
           PY=tools/.venv/bin/python
-          $PY tools/test_data.py && $PY tools/test_menus.py && $PY tools/test_sound.py && $PY tools/test_ill.py && $PY tools/test_story.py &&
+          $PY tools/test_data.py && $PY tools/test_menus.py && $PY tools/test_sound.py && $PY tools/test_ill.py && $PY tools/test_story.py && $PY tools/test_save.py &&
           $PY tools/test_play.py $([ "$1" = test ] && echo --quick) ;;
     fceux) mkdir -p $OUT/shots
            SHOTDIR=$PWD/$OUT/shots fceux --loadlua tools/fceux_smoke.lua $ROM >/dev/null 2>&1

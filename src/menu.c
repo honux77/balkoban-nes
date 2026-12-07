@@ -172,6 +172,7 @@ u8 password_run(void) {
                 g_cur_chapter = (u8)c;
                 g_cur_level = 0xFF;
                 story_mark_seen((u8)c);   // prologue + interludes 1..c are behind us
+                save_write();
                 print(10, 17, "CHAPTER");
                 print_num(18, 17, (u16)c + 1, 2, true);
                 print(21, 17, "OK!");

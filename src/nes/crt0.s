@@ -51,11 +51,11 @@ VBUF_SIZE = 80          ; must match nes.h; ~14 cycles per byte in the NMI
     .byte "NES", $1A
     .byte 32            ; PRG-ROM: 32 x 16 KB = 512 KB
     .byte 0             ; CHR-ROM: none (CHR-RAM)
-    .byte $40           ; mapper 4 low nibble, no battery (yet)
+    .byte $42           ; mapper 4 low nibble, battery-backed PRG-RAM
     .byte $08           ; NES 2.0 signature, mapper 4 high nibble = 0
     .byte $00           ; submapper 0
     .byte $00           ; ROM size MSBs
-    .byte $07           ; PRG-RAM 64 << 7 = 8 KB volatile, no NVRAM
+    .byte $70           ; PRG-NVRAM 64 << 7 = 8 KB (battery), no volatile PRG-RAM
     .byte $07           ; CHR-RAM 64 << 7 = 8 KB volatile
     .byte $00           ; NTSC
     .byte $00, $00, $00
@@ -126,14 +126,14 @@ reset:
     lda #$80
     sta MMC3_PRGRAM     ; PRG-RAM enabled, writable
 
-    ; clear PRG-RAM (no battery save yet)
+    ; clear PRG-RAM buffers and C stack; the save page below WRAM is kept
     lda #<__WRAM_START__
     sta ptr1
     lda #>__WRAM_START__
     sta ptr1+1
     lda #0
     tay
-    ldx #$20            ; 32 pages = 8 KB
+    ldx #>($8000 - __WRAM_START__)  ; up to $7FFF
 @wram:
     sta (ptr1),y
     iny

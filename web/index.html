@@ -15,8 +15,8 @@
 <body>
 <h1>Balkoban (발코반) - NES</h1>
 <div id="wrap"><div id="game"></div></div>
-<p>화면을 눌러 시작. 조작 키는 에뮬레이터 메뉴의 컨트롤(게임패드 아이콘)에서 확인하거나 바꿀 수 있고, 게임패드도 됩니다.<br>
-Click to start. See or change the keys in the emulator's controls menu (gamepad icon); gamepads work too.</p>
+<p>화면을 눌러 시작. 조작 키는 에뮬레이터 메뉴의 컨트롤(게임패드 아이콘)에서 확인하거나 바꿀 수 있고, 게임패드도 됩니다. 진행은 브라우저에 자동 저장됩니다(30초마다, 창을 닫을 때).<br>
+Click to start. See or change the keys in the emulator's controls menu (gamepad icon); gamepads work too. Progress is saved in the browser (every 30 s and when the page closes).</p>
 <p><a href="https://github.com/honux77/balkoban-nes">source</a> ·
 <a href="balkoban.nes">ROM download</a> · MSX2 original: <a href="https://github.com/honux77/balkoban">balkoban</a></p>
 <script>
@@ -26,6 +26,8 @@ Click to start. See or change the keys in the emulator's controls menu (gamepad 
   EJS_gameUrl = 'balkoban.nes';
   EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
   EJS_color = '#4a6';
+  // battery save (.srm in the browser's IndexedDB): written every 30 s and when the page closes
+  EJS_defaultOptions = { 'save-save-interval': '30' };
 </script>
 <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 </body>

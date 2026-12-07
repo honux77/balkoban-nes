@@ -16,6 +16,7 @@ void main(void) {
     sound_init();
     progress_init();
     story_init();
+    save_load();
 
     while (1) {
         switch (state) {

@@ -8,7 +8,9 @@ MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs
 
 ## 카트리지 구성
 
-MMC3 (mapper 4), PRG-ROM 512KB, CHR-RAM 8KB, PRG-RAM 8KB, NES 2.0 헤더.
+MMC3 (mapper 4), PRG-ROM 512KB, CHR-RAM 8KB, 배터리 백업 PRG-RAM 8KB, NES 2.0 헤더.
+
+**배터리 세이브** (`src/save.c`): 열린 챕터, 레벨별 클리어/PAR 기록, 본 스토리 장면을 PRG-RAM $6000 페이지에 체크섬과 함께 저장합니다. 레벨 클리어, 챕터 열림, 패스워드 입력, 스토리 장면 시작 때마다 씁니다. 전원을 켜면 체크섬이 맞을 때만 불러오고, 아니면 처음부터 시작합니다. 패스워드는 그대로 쓸 수 있습니다. 숨은 코드는 저장하지 않습니다. FCEUX는 `.sav` 파일, 웹 플레이어는 브라우저 IndexedDB에 남습니다.
 
 ## 빌드
 
@@ -113,6 +115,7 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `web/` | GitHub Pages용 EmulatorJS 페이지 + ROM. `./build.sh web`으로 ROM을 복사해 커밋/푸시하면 `.github/workflows/pages.yml`이 배포 |
 | `tools/illcheck.py` | 다시 그린 그림이 NES 규칙(색, 16x16 칸당 3색, 팔레트 4개, 타일 255+82개)을 지키는지 검사, 위반 칸을 표시한 그림 출력 |
 | `tools/test_ill.py` | 일러스트 데이터 크기/타일 예산, 밑그림이 정확 변환을 그대로 통과하는지 |
+| `tools/test_save.py` | 진행 후 $6000 페이지를 새로 켠 기계에 옮겨 복원 확인, 깨진 세이브는 무시 |
 | `tools/test_story.py` | STORY MODE로 13장면 75페이지를 넘기며 대사와 그림을 Python으로 그린 기대값과 픽셀 단위 비교(IRQ 분할 위치 포함), 크레디트, C 스택 확인 |
 | `tools/test_sound.py` | 14곡을 실제 ROM에서 재생해 APU 출력이 MSX 드라이버 모델과 프레임 단위로 같은지 비교, 효과음 확인 |
 | `tools/drive.py` | 버튼 스크립트 + 스크린샷 |

@@ -24,13 +24,13 @@
 
 // Called from other banks: these stay in the fixed bank
 u8 g_story_next;           // scene to play on STATE_STORY (0xFF = none)
-static u16 s_seen;         // bit per scene
+u16 g_story_seen;          // bit per scene (save.c keeps it)
 static bool s_from_gallery; // scene started from the STORY menu
 static u8 s_gallery_sel;
 static bool s_play_all;     // story mode: scenes run back to back
 
 void story_init(void) {
-    s_seen = 0;
+    g_story_seen = 0;
     s_gallery_sel = 0;
     s_from_gallery = false;
     s_play_all = false;
@@ -38,11 +38,11 @@ void story_init(void) {
 }
 
 void story_mark_seen(u8 last) {
-    s_seen |= (u16)((2u << last) - 1);
+    g_story_seen |= (u16)((2u << last) - 1);
 }
 
 bool story_seen(u8 scene) {
-    return (s_seen & (1u << scene)) != 0;
+    return (g_story_seen & (1u << scene)) != 0;
 }
 
 //-----------------------------------------------------------------------------
@@ -305,7 +305,10 @@ static void story_play(u8 scene) {
     bool shown = false;   // something is on screen (faded in)
     u8 op;
 
-    if (!s_from_gallery) s_seen |= 1u << scene;   // story mode doesn't spoil the game
+    if (!s_from_gallery) {               // story mode doesn't spoil the game
+        g_story_seen |= 1u << scene;
+        save_write();
+    }
     s_skip = false;
     s_scene = scene;
     ctrl_wait_release();

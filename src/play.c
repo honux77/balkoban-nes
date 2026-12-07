@@ -341,6 +341,7 @@ static bool level_cleared(void) {
     wait_frames(12);
     progress_set_cleared(g_cur_level);
     if (perfect) progress_set_perfect(g_cur_level);
+    save_write();
 
     clear_row(STATUS_ROW);
     clear_row(STATUS_ROW + 1);
@@ -356,6 +357,7 @@ static bool level_cleared(void) {
     }
     if (progress_try_unlock(g_cur_chapter)) {
         u8 pw[5], i;
+        save_write();
         for (i = 0; i < 4; i++) pw[i] = g_chapter_pw[g_cur_chapter + 1][i];
         pw[4] = 0;
         clear_row(STATUS_ROW);

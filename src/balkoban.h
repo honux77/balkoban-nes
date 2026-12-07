@@ -136,6 +136,11 @@ u8   progress_chapter_cleared(u8 chapter);
 bool progress_try_unlock(u8 chapter);
 i8   progress_find_password(const u8* pw);
 
+// save.c (fixed bank): battery-backed progress in PRG-RAM
+void save_load(void);
+void save_write(void);
+void save_erase(void);
+
 //=============================================================================
 // Screens
 //=============================================================================
