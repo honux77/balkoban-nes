@@ -8,3 +8,4 @@ __pycache__/
 
 # illustration art: redrawn NES pictures and auto-converted bases (kept with the originals, not in git)
 art/ill/
+!web/balkoban.nes

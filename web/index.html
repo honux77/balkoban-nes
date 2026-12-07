@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balkoban (NES)</title>
+<style>
+  body { margin: 0; background: #111; color: #ddd; font-family: system-ui, sans-serif; text-align: center; }
+  h1 { font-size: 1.4em; margin: 16px 0 8px; }
+  #wrap { width: 768px; height: 720px; max-width: 100vw; max-height: 94vw; margin: 0 auto; }
+  p { margin: 8px auto; max-width: 720px; line-height: 1.5; font-size: 0.95em; }
+  a { color: #8cf; }
+</style>
+</head>
+<body>
+<h1>Balkoban (발코반) - NES</h1>
+<div id="wrap"><div id="game"></div></div>
+<p>화면을 눌러 시작. 조작 키는 에뮬레이터 메뉴의 컨트롤(게임패드 아이콘)에서 확인하거나 바꿀 수 있고, 게임패드도 됩니다.<br>
+Click to start. See or change the keys in the emulator's controls menu (gamepad icon); gamepads work too.</p>
+<p><a href="https://github.com/honux77/balkoban-nes">source</a> ·
+<a href="balkoban.nes">ROM download</a> · MSX2 original: <a href="https://github.com/honux77/balkoban">balkoban</a></p>
+<script>
+  EJS_player = '#game';
+  EJS_core = 'nes';
+  EJS_gameName = 'balkoban';
+  EJS_gameUrl = 'balkoban.nes';
+  EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+  EJS_color = '#4a6';
+</script>
+<script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>

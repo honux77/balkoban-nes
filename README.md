@@ -1,5 +1,7 @@
 # BALKOBAN (NES)
 
+**브라우저에서 실행:** https://honux77.github.io/balkoban-nes/ (EmulatorJS, Enter = START)
+
 MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs/nes-port-plan.md](docs/nes-port-plan.md).
 
 현재: **7a단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이), MSX판 14곡과 효과음, 스토리 13장면의 한글 대사(프롤로그, 막간, 엔딩, 크레디트, STORY MODE). 일러스트 17장은 MSX판 원화를 자동 변환한 임시본(256x144, MMC3 IRQ로 화면 분할). 대사는 페이지당 2줄.
@@ -108,6 +110,7 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `tools/story2nes.py` | `data/story/script.txt` + Galmuri11 → 글리프, 장면 바이트 코드 (MSX판 `story2c.py`와 같은 형식) |
 | `tools/ill2nes.py` | 일러스트 → 네임테이블, 속성, CHR, 팔레트. `art/ill/NAME.png`(다시 그린 도트)가 있으면 그대로 변환, 없으면 MSX판 원화를 자동 변환하고 결과를 `art/ill/auto/NAME.png`(다시 그릴 밑그림)로 저장 |
 | `tools/ill_imagegen.py` | OpenAI 이미지 API로 MSX판 원화를 패미컴 컷신풍 도트로 다시 생성 → `art/ill/gen/NAME.png`. 장면별 팔레트 계획(`tools/ill_palettes.py`)을 프롬프트에 넣어 그 색으로 그리게 함. 키는 `OPENAI_API_KEY` 또는 `../balkoban/.env` |
+| `web/` | GitHub Pages용 EmulatorJS 페이지 + ROM. `./build.sh web`으로 ROM을 복사해 커밋/푸시하면 `.github/workflows/pages.yml`이 배포 |
 | `tools/illcheck.py` | 다시 그린 그림이 NES 규칙(색, 16x16 칸당 3색, 팔레트 4개, 타일 255+82개)을 지키는지 검사, 위반 칸을 표시한 그림 출력 |
 | `tools/test_ill.py` | 일러스트 데이터 크기/타일 예산, 밑그림이 정확 변환을 그대로 통과하는지 |
 | `tools/test_story.py` | STORY MODE로 13장면 75페이지를 넘기며 대사와 그림을 Python으로 그린 기대값과 픽셀 단위 비교(IRQ 분할 위치 포함), 크레디트, C 스택 확인 |

@@ -66,4 +66,5 @@ case "$1" in
            SHOTDIR=$PWD/$OUT/shots fceux --loadlua tools/fceux_smoke.lua $ROM >/dev/null 2>&1
            ls $OUT/shots/fceux_*.png ;;
     run)  fceux $ROM >/dev/null 2>&1 & ;;
+    web)  cp $ROM web/balkoban.nes && echo "web/balkoban.nes updated (commit + push to publish)" ;;
 esac
