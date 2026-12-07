@@ -106,7 +106,7 @@ u8   ctrl_dir_repeat(void);
 void ctrl_wait_release(void);
 
 //=============================================================================
-// sound.c (stage 5: stubs for now)
+// sound.c (driver: src/nes/apu.s, runs in the NMI)
 //=============================================================================
 
 void sound_init(void);

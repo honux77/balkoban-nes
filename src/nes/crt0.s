@@ -12,6 +12,7 @@
 .import __CSTACK_START__, __CSTACK_SIZE__
 .import __WRAM_START__
 .import _bank_set_a000
+.import snd_update, _snd_init
 .export __STARTUP__ : absolute = 1
 .export _frame_count, _ppu_ctrl, _ppu_mask, _ppu_direct
 .export _pal_buf, _pal_dirty, _vbuf, _vbuf_len
@@ -150,6 +151,7 @@ reset:
     jsr initlib
     lda #1
     jsr _bank_set_a000  ; same bank as mmc3_banks, but through the shadow
+    jsr _snd_init       ; before the first NMI (BSS 0 would read as song 0)
 
     lda #1
     sta _ppu_direct     ; rendering is off: C may write VRAM
@@ -249,6 +251,7 @@ nmi:
     sta PPUMASK
 
 @done:
+    jsr snd_update      ; music + effects, every frame even while C owns the PPU
     inc _frame_count
     pla
     tay

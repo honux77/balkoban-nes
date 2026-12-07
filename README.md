@@ -2,7 +2,7 @@
 
 MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs/nes-port-plan.md](docs/nes-port-plan.md).
 
-현재: **3단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이). 소리(5단계)와 스토리(6단계)는 아직 없음.
+현재: **5단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이), MSX판 14곡과 효과음 재생. 스토리(6단계)는 아직 없음.
 
 ## 카트리지 구성
 
@@ -90,7 +90,9 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `src/ctrl.c`, `progress.c` | 패드 입력, 진행 상황 (progress는 MSX판 그대로) |
 | `src/menu.c` | 타이틀, 패스워드, 스테이지 선택, 뮤직 테스트 (MSX판에서 이식, 코드 뱅크 0) |
 | `src/play.c` | 플레이 화면 (MSX판에서 이식, 코드 뱅크 2) |
-| `src/stubs.c` | 임시: 사운드(5단계), 스토리(6단계) |
+| `src/nes/apu.s` | 사운드 드라이버 (NMI에서 실행). MSX판 바이트코드를 그대로 해석: 성부 A→펄스1(효과음과 공유), B→펄스2, C→삼각파, 하이햇/스네어→노이즈 |
+| `src/sound.c` | 사운드 API (`music_play`, `sound_play` 등, MSX판과 같은 이름) |
+| `src/stubs.c` | 임시: 스토리(6단계) |
 | `src/gen/` | `data/`에서 생성한 레벨, 풀이, 음악 (직접 수정 금지) |
 | `data/` | MSX판에서 가져온 콘텐츠 원본 (직접 수정 금지) |
 | `src/nes/nes.h` | C에서 쓰는 하드웨어 계층 선언 |
@@ -99,6 +101,7 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `tools/test_data.py` | ROM의 뱅크 데이터 확인, MSX판과 비교 |
 | `tools/test_menus.py` | 메뉴 조작 회귀 테스트 (RAM 변수 + 화면 픽셀) |
 | `tools/test_play.py` | 손으로 1판 클리어, 되돌리기, 다시 하기 + 숨은 SOLVE로 전 레벨 재생 검증 |
+| `tools/test_sound.py` | 14곡을 실제 ROM에서 재생해 APU 출력이 MSX 드라이버 모델과 프레임 단위로 같은지 비교, 효과음 확인 |
 | `tools/drive.py` | 버튼 스크립트 + 스크린샷 |
 | `tools/fceux_smoke.lua` | FCEUX 교차 확인 |
 | `tools/gfx2nes.py` | 타일셋, 캐릭터, 글꼴 → CHR. 미리보기 `build/gfx_preview.png` |

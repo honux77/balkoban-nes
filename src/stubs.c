@@ -1,25 +1,5 @@
-// balkoban-nes - placeholders until their stages: sound (5), story (6)
+// balkoban-nes - placeholders until their stage: story (6)
 #include "balkoban.h"
-
-//-----------------------------------------------------------------------------
-// sound.c (stage 5)
-
-#include "music.h"
-
-static u8 s_song, s_start;
-
-void sound_init(void)                        { s_song = 0xFF; }
-void sound_play(u16 period, u8 vol, u8 dur)  { (void)period; (void)vol; (void)dur; }
-void music_play(u8 song)                     { s_song = song; s_start = frame_count; }
-void music_stop(void)                        { s_song = 0xFF; }
-u8   music_current(void)                     { return s_song; }
-
-// Jingles "end" after 90 frames so the clear sequence moves on
-bool music_playing(void) {
-    if ((s_song == SONG_CLEAR || s_song == SONG_PERFECT) && (u8)(frame_count - s_start) > 90)
-        s_song = 0xFF;
-    return s_song != 0xFF;
-}
 
 //-----------------------------------------------------------------------------
 // story.c (stage 6): scenes are skipped but marked as seen
