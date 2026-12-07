@@ -15,10 +15,10 @@ tmp/imagegen/v2/prompts.jsonl (the prompts the originals were made with).
 
 Output: art/ill/gen/NAME.png (raw, not in git), then tools/ill2nes.py picks
 it up (auto conversion without the pastel contrast boost). Existing files
-are kept unless --force. The API key is read from OPENAI_API_KEY only.
+are kept unless --force. The API key: OPENAI_API_KEY, else ../balkoban/.env.
 """
 import os, sys, json, base64, argparse, uuid, time
-import urllib.request, urllib.error
+import ssl, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MSX = os.environ.get('BALKOBAN_MSX', os.path.join(os.path.dirname(ROOT), 'balkoban'))
@@ -40,6 +40,7 @@ STYLE = (
     "- Simple background built from repeating patterns (shelves, stacked boxes, windows, floor lines) and large "
     "plain areas, so the picture needs few distinct 8x8 tiles. Characters large and clear in the foreground, "
     "faces readable with simple anime pixel features.\n"
+    "- The picture will be cropped to 16:9: keep heads and important details out of the top 6% and the bottom 10%.\n"
     "- Fill the whole frame edge to edge. No text, no letters, no logos, no UI, no dialogue box, no border."
 )
 
@@ -69,6 +70,30 @@ def _scene_text(name):
                 chars = p[p.index('Characters:'):p.index('\nScene')]
                 return chars + '\n' + EXTRA[name]
     sys.exit(f'ill_imagegen: no prompt for {name}')
+
+
+def ssl_context():
+    """python.org builds on macOS ship without CA certificates: use certifi or the system file"""
+    try:
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        pass
+    if os.path.exists('/etc/ssl/cert.pem'):
+        return ssl.create_default_context(cafile='/etc/ssl/cert.pem')
+    return ssl.create_default_context()
+
+
+def env_key(path):
+    """OPENAI_API_KEY from a .env file (the MSX repo's, git-ignored)"""
+    try:
+        for line in open(path):
+            k, _, v = line.strip().partition('=')
+            if k.strip() == 'OPENAI_API_KEY':
+                return v.strip().strip('"\'')
+    except OSError:
+        pass
+    return None
 
 
 def multipart(fields, files):
@@ -101,7 +126,7 @@ def generate(name, args, key):
                                  headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
     t0 = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=600) as r:
+        with urllib.request.urlopen(req, timeout=600, context=ssl_context()) as r:
             d = json.load(r)
     except urllib.error.HTTPError as e:
         sys.exit(f'ill_imagegen: {name}: HTTP {e.code}: {e.read().decode(errors="replace")[:500]}')
@@ -115,7 +140,7 @@ def main():
     from ill2nes import ill_names
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', help='comma-separated names')
-    ap.add_argument('--model', default='gpt-image-1')
+    ap.add_argument('--model', default='gpt-image-2')
     ap.add_argument('--quality', default='high', choices=['low', 'medium', 'high'])
     ap.add_argument('--fidelity', action='store_true', help='input_fidelity=high (closer to the reference)')
     ap.add_argument('--force', action='store_true')
@@ -124,7 +149,7 @@ def main():
     names = ill_names()
     if args.only:
         names = [n for n in names if n in args.only.split(',')]
-    key = os.environ.get('OPENAI_API_KEY')
+    key = os.environ.get('OPENAI_API_KEY') or env_key(os.path.join(MSX, '.env'))
     if not key and not args.dry_run:
         sys.exit('ill_imagegen: set OPENAI_API_KEY')
     for n in names:

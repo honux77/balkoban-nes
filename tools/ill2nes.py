@@ -76,8 +76,8 @@ def to_lab(rgb):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
-def fit(im, method=Image.LANCZOS):
-    """Centre-crop to 16:9 and scale to 256x144."""
+def fit(im, method=Image.LANCZOS, top=0.5):
+    """Crop to 16:9 (top = share of the cut taken from the top) and scale to 256x144."""
     im = im.convert('RGB')
     ar = W / H
     if im.width / im.height > ar:
@@ -85,7 +85,8 @@ def fit(im, method=Image.LANCZOS):
         im = im.crop(((im.width - w) // 2, 0, (im.width - w) // 2 + w, im.height))
     else:
         h = round(im.width / ar)
-        im = im.crop((0, (im.height - h) // 2, im.width, (im.height - h) // 2 + h))
+        y = round((im.height - h) * top)
+        im = im.crop((0, y, im.width, y + h))
     return im.resize((W, H), method)
 
 
@@ -122,30 +123,44 @@ def refit(hist, pal, fixed):
     return pal
 
 
-def fit_palettes(bhist):
-    """bhist (nblocks, ncol) -> 4 palettes (lists of 4 colour indices), block -> palette"""
+def fit_palettes(bhist, restarts=40):
+    """bhist (nblocks, ncol) -> 4 palettes (lists of 4 colour indices), block -> palette.
+    Lloyd-style: assign blocks to their best palette, refit each palette to its
+    blocks; started from several seeds (deterministic) and the lowest total
+    error wins, since a bad start merges e.g. skin into the crate colours."""
     fixed3 = [0, CI[WHITE], CI[YELLOW]]
     total = bhist.sum(0)
-    # seeds: one palette for everything, then split by the worst-served blocks
+
+    def lloyd(pals):
+        for _ in range(15):
+            costs = np.stack([pal_cost(bhist, p) for p in pals], 1)
+            assign = costs.argmin(1)
+            new = []
+            for k, p in enumerate(pals):
+                h = bhist[assign == k].sum(0)
+                new.append(refit(h, p, {0, 1, 2} if k == 3 else {0}) if h.any() else p)
+            if new == pals:
+                break
+            pals = new
+        costs = np.stack([pal_cost(bhist, p) for p in pals], 1)
+        return pals, costs.min(1).sum()
+
+    # seed 0: one palette for everything, then split by the worst-served blocks
     pals = [refit(total, [0, 1, 2, 3], {0})]
     for _ in range(2):
         err = np.min([pal_cost(bhist, p) for p in pals], 0)
-        worst = bhist[np.argsort(-err)[:12]].sum(0)
-        pals.append(refit(worst, [0, 1, 2, 3], {0}))
+        pals.append(refit(bhist[np.argsort(-err)[:12]].sum(0), [0, 1, 2, 3], {0}))
     pals.append(refit(total, fixed3 + [1], {0, 1, 2}))
-    for _ in range(12):
-        costs = np.stack([pal_cost(bhist, p) for p in pals], 1)
-        assign = costs.argmin(1)
-        new = []
-        for k, p in enumerate(pals):
-            h = bhist[assign == k].sum(0)
-            if not h.any():
-                new.append(p)
-                continue
-            new.append(refit(h, p, {0, 1, 2} if k == 3 else {0}))
-        if new == pals:
-            break
-        pals = new
+    best = lloyd(pals)
+    rng = np.random.default_rng(1)
+    for _ in range(restarts):
+        seeds = rng.choice(len(bhist), 4, replace=False)
+        pals = [refit(bhist[k], [0, 1, 2, 3], {0}) for k in seeds[:3]]
+        pals.append(refit(bhist[seeds[3]], fixed3 + [1], {0, 1, 2}))
+        r = lloyd(pals)
+        if r[1] < best[1]:
+            best = r
+    pals = best[0]
     costs = np.stack([pal_cost(bhist, p) for p in pals], 1)
     return pals, costs.argmin(1)
 
@@ -194,7 +209,8 @@ def auto_convert(path, boost=True):
     """MSX original -> (palettes as NES codes, block palette (9,16), idx (144,256))"""
     # the originals are soft pastels: stretch contrast and saturation first, or
     # most of the picture lands on the same pale pink and grey NES colours
-    im = fit(Image.open(path), Image.BOX if not boost else Image.LANCZOS)
+    # generated art is 3:2 with heads near the top: cut mostly from the bottom
+    im = fit(Image.open(path), *((Image.LANCZOS, 0.5) if boost else (Image.BOX, 0.2)))
     if boost:
         im = ImageOps.autocontrast(im, cutoff=1)
         im = ImageEnhance.Color(ImageEnhance.Contrast(im).enhance(1.2)).enhance(1.6)
