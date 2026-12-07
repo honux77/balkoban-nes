@@ -16,6 +16,7 @@ MMC3 (mapper 4), PRG-ROM 512KB, CHR-RAM 8KB, PRG-RAM 8KB, NES 2.0 헤더.
 ./build.sh          # build/balkoban.nes
 ./build.sh snap     # 빌드 후 헤드리스로 120프레임 실행, build/snap.png 저장
 ./build.sh test     # 빌드 후 tools/test_data.py (ROM에서 데이터 읽기 + MSX판과 비교)
+./build.sh run      # 빌드 후 FCEUX로 실행
 ```
 
 ## 콘텐츠 (MSX판과 공유)

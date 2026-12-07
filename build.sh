@@ -3,6 +3,7 @@
 #   ./build.sh        build
 #   ./build.sh snap   build, run 120 frames headless, write build/snap.png
 #   ./build.sh test   build and run tools/test_data.py
+#   ./build.sh run    build and open the ROM in FCEUX (brew install fceux)
 #
 # src/gen/ is generated from data/ (tools/sync_msx.sh) and committed, so a
 # checkout builds with cc65 alone; the generators need only plain Python 3.
@@ -42,4 +43,5 @@ echo "ROM: $ROM ($(wc -c < $ROM | tr -d ' ') bytes)"
 case "$1" in
     snap) tools/.venv/bin/python tools/snap.py $ROM -f 120 -o $OUT/snap.png ;;
     test) tools/.venv/bin/python tools/test_data.py ;;
+    run)  fceux $ROM >/dev/null 2>&1 & ;;
 esac
