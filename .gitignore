@@ -1,0 +1,7 @@
+build/
+*.o
+*.nes
+*.dbg
+.DS_Store
+tools/.venv/
+__pycache__/
