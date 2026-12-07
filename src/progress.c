@@ -3,7 +3,7 @@
 #include "balkoban.h"
 
 u8 g_unlocked;
-static u8 s_cleared[(LEVEL_COUNT + 7) / 8];
+u8 s_cleared[(LEVEL_COUNT + 7) / 8];        // not static: tools/test_play.py sets it
 static u8 s_perfect[(LEVEL_COUNT + 7) / 8];   // cleared within PAR moves
 
 void progress_init(void) {

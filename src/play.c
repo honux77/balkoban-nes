@@ -359,6 +359,7 @@ static bool level_cleared(void) {
         for (i = 0; i < 4; i++) pw[i] = g_chapter_pw[g_cur_chapter + 1][i];
         pw[4] = 0;
         clear_row(STATUS_ROW);
+        clear_row(STATUS_ROW + 1);      // "TRY FOR PAR WITH RETRY" is still there
         print(2, STATUS_ROW, "CHAPTER");
         print_num(10, STATUS_ROW, (u16)g_cur_chapter + 2, 2, false);
         print(13, STATUS_ROW, "OPEN!  PW");

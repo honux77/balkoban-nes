@@ -165,6 +165,29 @@ def hand_played():
           (g.ram('s_px'), g.ram('s_py')) == (x0, y0))
 
 
+def chapter_open_over_par():
+    print('Chapter opens on a clear over PAR:')
+    g = Game()
+    g.wait(40)
+    g.press('start')
+    g.wait(60)
+    g.press('b')
+    g.wait(60)
+    g.press('a')
+    g.wait(30)
+    g.nes[LBL['_s_cleared']] = 0x0E              # levels 2-4 cleared: level 1 opens chapter 2
+    for b in ('left', 'right', 'left', 'right', 'right', 'right', 'right', 'right'):
+        g.press(b)
+        g.wait(4)
+    g.wait(300)
+    f = g.nes.step()
+    check('cleared over PAR', g.ram('s_moves', 2) > 4 and g.ram('g_unlocked') == 2, g.ram('s_moves', 2))
+    row = f[27 * 8:28 * 8].max(axis=2) > 40       # "PRESS A" centred, cols 12-18; nothing else
+    lit = row.any(0)
+    check('"PRESS A" alone on its row (par hint cleared)', lit[96:152].any() and not lit[:96].any()
+          and not lit[152:].any(), [x // 8 for x in range(256) if lit[x] and not 96 <= x < 152][:6])
+
+
 def auto_solve_all(quick):
     print('Auto-solve (hidden code + pause menu SOLVE):' + (' first level of each chapter' if quick else ''))
     g = Game()
@@ -221,6 +244,7 @@ def auto_solve_all(quick):
 def main():
     quick = '--quick' in sys.argv
     hand_played()
+    chapter_open_over_par()
     auto_solve_all(quick)
     print('PASS' if not fails else f'{fails} FAILED')
     sys.exit(1 if fails else 0)
