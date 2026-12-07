@@ -6,6 +6,10 @@
 #include "balkoban.h"
 #include "music.h"
 
+// whole module in a $8000 code bank (see BANK_ in balkoban.h)
+#pragma code-name (push, "BANK00")
+#pragma rodata-name (push, "BANK00")
+
 static const c8 s_pw_alpha[] = "BCDFGHJKLMNPQRSTVWXZ";   // matches tools/map2c.py
 #define PW_ALPHA_LEN  20
 

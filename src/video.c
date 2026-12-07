@@ -128,6 +128,10 @@ void put_char(u8 x, u8 y, u8 pat) {
     vram_put(NT(x, y), &pat, 1);
 }
 
+void put_pats(u8 x, u8 y, const u8* pats, u8 n) {
+    vram_put(NT(x, y), pats, n);
+}
+
 static void print_add(u8 x, u8 y, const c8* str, u8 add) {
     u8 buf[SCR_W], n = 0;
     while (*str && n < SCR_W) {

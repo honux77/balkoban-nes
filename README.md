@@ -2,7 +2,7 @@
 
 MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs/nes-port-plan.md](docs/nes-port-plan.md).
 
-현재: **2단계** — 타이틀, 패스워드, 스테이지 선택, 뮤직 테스트(소리 없음) 화면이 동작. 플레이 화면은 맵만 그리는 임시 화면.
+현재: **3단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이). 소리(5단계)와 스토리(6단계)는 아직 없음.
 
 ## 카트리지 구성
 
@@ -15,7 +15,8 @@ MMC3 (mapper 4), PRG-ROM 512KB, CHR-RAM 8KB, PRG-RAM 8KB, NES 2.0 헤더.
 ```
 ./build.sh          # build/balkoban.nes
 ./build.sh snap     # 빌드 후 헤드리스로 120프레임 실행, build/snap.png 저장
-./build.sh test     # 빌드 후 헤드리스 테스트: ROM 뱅크 데이터 + MSX판 비교, 메뉴 조작
+./build.sh test     # 빌드 후 헤드리스 테스트: ROM 뱅크 데이터 + MSX판 비교, 메뉴, 플레이(자동 풀이 12판)
+./build.sh test-full  # 같은 테스트, 자동 풀이는 96판 전부 (약 2분)
 ./build.sh run      # 빌드 후 FCEUX로 실행
 ./build.sh fceux    # 빌드 후 FCEUX에서 자동 스크린샷 (build/shots/fceux_*.png)
 ```
@@ -35,7 +36,9 @@ tools/.venv/bin/python tools/drive.py "wait 40; press start; wait 20; shot selec
 | 이동 / 커서 | 십자키 |
 | 확인 | A, Start |
 | 뒤로 | B |
-| (3단계) 되돌리기 / 일시정지 / 다시 하기 | A / Start·B / Select 길게 |
+| 되돌리기 (누르고 있으면 연속) | A |
+| 일시정지 메뉴 | Start, B |
+| 다시 하기 | Select 또는 A+B 길게 (게이지) |
 
 타이틀의 숨은 커맨드(↑↑↓↓←→←→)는 MSX판과 같습니다.
 
@@ -54,12 +57,16 @@ tools/sync_msx.sh   # ../balkoban -> data/, 원본 커밋은 data/SOURCE에 기�
 
 | 뱅크 | 창 | 내용 |
 |---|---|---|
+| 0 | $8000 | 코드: `menu.c` |
 | 1 | $A000 | 레벨 격자 + 풀이 (7.1KB) |
+| 2 | $8000 | 코드: `play.c` |
 | 3, 5 | $A000 | 음악 바이트 코드 (곡 단위로 나눔) |
 | 7 | $A000 | CHR: 타일, 글꼴, 스프라이트 (`video_reload`가 CHR-RAM에 올림) |
 | 62, 63 | $C000-$FFFF 고정 | 코드, 자주 쓰는 표(PAR, 챕터 이름, 곡 표, 주파수표, 팔레트) |
 
-데이터는 홀수 뱅크(링크 주소 $A000)에 두고 `bank_copy()`로 RAM에 복사해서 씁니다. $8000 창(짝수 뱅크)은 나중에 뱅크 코드용으로 남겨 둡니다.
+데이터는 홀수 뱅크(링크 주소 $A000)에 두고 `bank_copy()`로 RAM에 복사해서 씁니다. 화면 모듈 코드는 짝수 뱅크($8000)에 두고, `main()`이 상태마다 해당 뱅크를 연결한 뒤 호출합니다. 공용 코드(화면 계층, 입력, 진행)는 고정 뱅크에 있습니다.
+
+PRG-RAM($6000): 되돌리기 기록 250개, 풀이 버퍼, 레벨 레코드 버퍼, C 스택.
 
 `snap`은 파이썬 NES 에뮬레이터 cynes를 씁니다.
 
@@ -81,8 +88,8 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `src/balkoban.h` | 게임 공통 선언 (MSX판 API 유지) |
 | `src/video.c` | 텍스트, 16x16 메타타일(속성 포함), 스프라이트, 팔레트. 화면이 꺼져 있으면 직접, 켜져 있으면 NMI 버퍼로 씀 |
 | `src/ctrl.c`, `progress.c` | 패드 입력, 진행 상황 (progress는 MSX판 그대로) |
-| `src/menu.c` | 타이틀, 패스워드, 스테이지 선택, 뮤직 테스트 (MSX판에서 이식) |
-| `src/play.c` | 임시: 레벨 맵 표시 |
+| `src/menu.c` | 타이틀, 패스워드, 스테이지 선택, 뮤직 테스트 (MSX판에서 이식, 코드 뱅크 0) |
+| `src/play.c` | 플레이 화면 (MSX판에서 이식, 코드 뱅크 2) |
 | `src/stubs.c` | 임시: 사운드(5단계), 스토리(6단계) |
 | `src/gen/` | `data/`에서 생성한 레벨, 풀이, 음악 (직접 수정 금지) |
 | `data/` | MSX판에서 가져온 콘텐츠 원본 (직접 수정 금지) |
@@ -91,6 +98,7 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `tools/snap.py` | 헤드리스 실행 + 스크린샷 |
 | `tools/test_data.py` | ROM의 뱅크 데이터 확인, MSX판과 비교 |
 | `tools/test_menus.py` | 메뉴 조작 회귀 테스트 (RAM 변수 + 화면 픽셀) |
+| `tools/test_play.py` | 손으로 1판 클리어, 되돌리기, 다시 하기 + 숨은 SOLVE로 전 레벨 재생 검증 |
 | `tools/drive.py` | 버튼 스크립트 + 스크린샷 |
 | `tools/fceux_smoke.lua` | FCEUX 교차 확인 |
 | `tools/gfx2nes.py` | 타일셋, 캐릭터, 글꼴 → CHR. 미리보기 `build/gfx_preview.png` |

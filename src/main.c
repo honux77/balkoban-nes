@@ -19,11 +19,11 @@ void main(void) {
 
     while (1) {
         switch (state) {
-        case STATE_TITLE:    state = title_run();      break;
-        case STATE_PASSWORD: state = password_run();   break;
-        case STATE_SELECT:   state = select_run();     break;
-        case STATE_PLAY:     state = play_run();       break;
-        case STATE_MUSIC:    state = music_test_run(); break;
+        case STATE_TITLE:    bank_set_8000(BANK_MENU); state = title_run();      break;
+        case STATE_PASSWORD: bank_set_8000(BANK_MENU); state = password_run();   break;
+        case STATE_SELECT:   bank_set_8000(BANK_MENU); state = select_run();     break;
+        case STATE_PLAY:     bank_set_8000(BANK_PLAY); state = play_run();       break;
+        case STATE_MUSIC:    bank_set_8000(BANK_MENU); state = music_test_run(); break;
         case STATE_STORY:    state = story_run();      break;
         case STATE_GALLERY:  state = gallery_run();    break;
         default:             state = STATE_TITLE;      break;

@@ -2,7 +2,8 @@
 # balkoban-nes build: data -> src/gen, then cc65/ca65/ld65 -> build/balkoban.nes
 #   ./build.sh        build
 #   ./build.sh snap   build, run 120 frames headless, write build/snap.png
-#   ./build.sh test   build, then tools/test_data.py + tools/test_menus.py (headless)
+#   ./build.sh test   build, then headless tests (data, menus, play; auto-solve 12 levels)
+#   ./build.sh test-full   same, but auto-solve all 96 levels (~2 min)
 #   ./build.sh fceux  build, then screenshots from FCEUX (tools/fceux_smoke.lua -> build/shots)
 #   ./build.sh run    build and open the ROM in FCEUX (brew install fceux)
 #
@@ -51,7 +52,10 @@ echo "ROM: $ROM ($(wc -c < $ROM | tr -d ' ') bytes)"
 
 case "$1" in
     snap) tools/.venv/bin/python tools/snap.py $ROM -f 120 -o $OUT/snap.png ;;
-    test) tools/.venv/bin/python tools/test_data.py && tools/.venv/bin/python tools/test_menus.py ;;
+    test|test-full)
+          PY=tools/.venv/bin/python
+          $PY tools/test_data.py && $PY tools/test_menus.py &&
+          $PY tools/test_play.py $([ "$1" = test ] && echo --quick) ;;
     fceux) mkdir -p $OUT/shots
            SHOTDIR=$PWD/$OUT/shots fceux --loadlua tools/fceux_smoke.lua $ROM >/dev/null 2>&1
            ls $OUT/shots/fceux_*.png ;;

@@ -1,6 +1,6 @@
 ; balkoban-nes - MMC3 PRG bank switching
 ;
-; Windows: $8000 = R6 (reserved for banked code later), $A000 = R7 (data).
+; Windows: $8000 = R6 (code of the current screen module), $A000 = R7 (data).
 ; Data banks are the odd BANKnn segments in cfg/mmc3.cfg (linked at $A000).
 ;
 ; NMI safety: the NMI (music, later) maps its own bank at $A000 and then
@@ -9,14 +9,15 @@
 
 .import popa, popax
 .importzp ptr1, ptr2, ptr3, tmp1
-.export _bank_a000, _mmc3_sel
-.export _bank_set_a000, _bank_copy
+.export _bank_a000, _bank_8000, _mmc3_sel
+.export _bank_set_a000, _bank_set_8000, _bank_copy
 
 MMC3_SELECT = $8000
 MMC3_DATA   = $8001
 
 .segment "BSS"
 _bank_a000: .res 1      ; bank main code has mapped at $A000
+_bank_8000: .res 1      ; code bank mapped at $8000 (screen modules)
 _mmc3_sel:  .res 1      ; last value main code wrote to $8000
 
 .code
@@ -25,6 +26,15 @@ _mmc3_sel:  .res 1      ; last value main code wrote to $8000
 _bank_set_a000:
     sta _bank_a000
     ldx #7
+    stx _mmc3_sel
+    stx MMC3_SELECT
+    sta MMC3_DATA
+    rts
+
+; void bank_set_8000(u8 bank) - code bank; never call it from code in $8000
+_bank_set_8000:
+    sta _bank_8000
+    ldx #6
     stx _mmc3_sel
     stx MMC3_SELECT
     sta MMC3_DATA

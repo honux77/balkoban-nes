@@ -65,7 +65,7 @@ FLOOR_THEMES = [
     ('SNOW',   [0x2C, 0x3C, 0x30]),
     ('MOSS',   [0x0B, 0x1B, 0x2B]),
     ('DUSK',   [0x04, 0x14, 0x24]),
-    ('SAND',   [0x17, 0x27, 0x37]),
+    ('SAND',   [0x17, 0x37, 0x30]),
 ]
 
 # Game tiles, order = TILE_xxx: (name, (row, col) in the tileset or None, palette, colour map)
