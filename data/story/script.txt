@@ -5,7 +5,9 @@
 #   @ill NAME       show illustration story/ill/NAME.png (placeholder if missing)
 #   @bgm NAME       play music/NAME.mml (opening, daily, tender, blue, ending, beach)
 #   NAME:           speaker of the next page (no name line = narration)
-#   blank line      page break; a page has at most 3 text lines of 14 cells
+#   blank line      page break; a page has at most 2 text lines of 14 cells
+#                   (the MSX box fits 3, but the NES port shows 2 under a
+#                   256x144 illustration and its build rejects a third)
 #
 # Characters: 남주 (boy), 수영 (girl), 반장님 (shift supervisor)
 
