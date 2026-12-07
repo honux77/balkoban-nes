@@ -110,9 +110,49 @@ def multipart(fields, files):
     return bytes(out), f'multipart/form-data; boundary={b}'
 
 
+def hexrgb(c):
+    from gfx2nes import NES_RGB
+    return '#%02X%02X%02X' % NES_RGB[c]
+
+
+def cutscene_style(name):
+    """Famicom cutscene prompt with the planned palette (tools/ill_palettes.py)"""
+    from ill_palettes import PLANS, SKIN
+    p = PLANS[name]
+    col = lambda cs: ', '.join(hexrgb(c) for c in cs)
+    return (
+        "Redraw the reference illustration as a Famicom (NES) game cutscene, in the style of late-1980s Famicom "
+        "cinematic scenes and Famicom adventure games. Keep the characters, outfits, poses, expressions and "
+        "story moment of the reference, but restage it the way NES artists did:\n"
+        "- Chunky pixel art at a native 256x144 look (every art pixel a clean square block), 16:9 framing.\n"
+        "- Close-up framing: the characters are large, shown from about the chest or waist up, and fill most of "
+        "the frame height. Faces big and readable with simple anime pixel features.\n"
+        "- Solid BLACK background behind the characters for at least half of the picture. Only a small, simple "
+        f"hint of the setting: {p['bg_desc']}, drawn with few details and repeating shapes, fading into black.\n"
+        "- Flat colour areas, no gradients, no texture, no anti-aliasing; black outlines; black is also the "
+        "deepest shadow. Dithering only for a large sky or glow, if at all.\n"
+        "- Use ONLY these exact 13 colours and nothing else:\n"
+        f"  black #000000;\n"
+        f"  setting / background (one hue, three steps): {col(p['bg'])};\n"
+        f"  hair and skin for everyone: dark brown hair {hexrgb(SKIN[0])}, skin shadow {hexrgb(SKIN[1])}, "
+        f"light peach skin {hexrgb(SKIN[2])};\n"
+        f"  the heroine's clothes: {col(p['clothes'])};\n"
+        f"  white {hexrgb(0x30)}, cream {hexrgb(0x38)} and one accent {hexrgb(p['accent'])} for small details "
+        "(hairband, eyes, highlights).\n"
+        "  Cardboard boxes use the hair and skin browns.\n"
+        "  The hero's clothes reuse the clothes colours or the background hue; make him mostly a dark silhouette.\n"
+        "- Keep colour regions large and simple: in any 16x16 pixel area use black plus colours from only ONE of "
+        "the groups above (background, hair+skin, clothes, white/cream/accent). Put black outlines between "
+        "regions of different groups.\n"
+        "- The picture is cropped to 16:9: keep heads out of the top 6% and important things out of the bottom 10%.\n"
+        "- No text, no letters, no logos, no UI, no dialogue box, no border."
+    )
+
+
 def generate(name, args, key):
     ref = os.path.join(MSX, 'story', 'ill', name + '.png')
-    prompt = STYLE + '\n\n' + scene_text(name)
+    from ill_palettes import PLANS
+    prompt = (cutscene_style(name) if name in PLANS else STYLE) + '\n\n' + scene_text(name)
     if args.dry_run:
         print(f'--- {name} (reference {ref})\n{prompt}\n')
         return

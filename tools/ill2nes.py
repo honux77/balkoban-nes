@@ -205,6 +205,11 @@ def reduce_tiles(pat, tlab, budget):
     return uniq[choice]
 
 
+def planned(path):
+    from ill_palettes import palettes
+    return palettes(os.path.splitext(os.path.basename(path))[0])
+
+
 def auto_convert(path, boost=True):
     """MSX original -> (palettes as NES codes, block palette (9,16), idx (144,256))"""
     # the originals are soft pastels: stretch contrast and saturation first, or
@@ -220,7 +225,12 @@ def auto_convert(path, boost=True):
     bh = np.zeros((BR * BC, len(COLS)))
     for k, blk in enumerate(blocks(near).reshape(BR * BC, -1)):
         bh[k] = np.bincount(blk, minlength=len(COLS))
-    pals, assign = fit_palettes(bh)
+    plan = None if boost else planned(path)
+    if plan:                     # palettes the picture was painted with (ill_palettes.py)
+        pals = [[CI[c] for c in p] for p in plan]
+        assign = np.stack([pal_cost(bh, p) for p in pals], 1).argmin(1)
+    else:
+        pals, assign = fit_palettes(bh)
     # slot order: P3 = black, white, yellow, x; others black + by lightness
     pals = [[p[0]] + sorted(p[1:], key=lambda c: LAB[c][0]) if k < 3 else p for k, p in enumerate(pals)]
     bpal = assign.reshape(BR, BC)
