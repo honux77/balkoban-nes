@@ -2,7 +2,8 @@
 # balkoban-nes build: data -> src/gen, then cc65/ca65/ld65 -> build/balkoban.nes
 #   ./build.sh        build
 #   ./build.sh snap   build, run 120 frames headless, write build/snap.png
-#   ./build.sh test   build and run tools/test_data.py
+#   ./build.sh test   build, then tools/test_data.py + tools/test_menus.py (headless)
+#   ./build.sh fceux  build, then screenshots from FCEUX (tools/fceux_smoke.lua -> build/shots)
 #   ./build.sh run    build and open the ROM in FCEUX (brew install fceux)
 #
 # src/gen/ is generated from data/ (tools/sync_msx.sh) and committed, so a
@@ -10,14 +11,22 @@
 set -e
 cd "$(dirname "$0")"
 
+mkdir -p build
 echo "=== Generating data ==="
 python3 tools/map2c.py data/maps/*.txt --layout data/maps/layout.txt \
     --unlock-ratio 0.5 -o src/gen/levels.h
 python3 tools/sol2c.py -o src/gen/solutions.h
 python3 tools/mml2c.py data/music/*.mml -o src/gen/music.h 2>&1 | grep -v ': tempo' >&2 || true
+# graphics need Pillow (tools/.venv) and the MSX repo's tiles/ (not in git);
+# without them the committed src/gen/gfx.* is used
+GFX_SRC="${BALKOBAN_MSX:-../balkoban}/tiles/Sokoban - Free TIleset/tileset.png"
+if [ -x tools/.venv/bin/python ] && [ -f "$GFX_SRC" ]; then
+    tools/.venv/bin/python tools/gfx2nes.py --preview build/gfx_preview.png
+fi
 
 echo "=== Building ROM ==="
-C_SRC="src/main.c src/gen/levels.c src/gen/solutions.c src/gen/music.c"
+C_SRC="src/main.c src/video.c src/ctrl.c src/progress.c src/menu.c src/play.c src/stubs.c
+       src/gen/levels.c src/gen/solutions.c src/gen/music.c src/gen/gfx.c"
 ASM_SRC="src/nes/crt0.s src/nes/ppu.s src/nes/bank.s"
 OUT=build
 ROM=$OUT/balkoban.nes
@@ -42,6 +51,9 @@ echo "ROM: $ROM ($(wc -c < $ROM | tr -d ' ') bytes)"
 
 case "$1" in
     snap) tools/.venv/bin/python tools/snap.py $ROM -f 120 -o $OUT/snap.png ;;
-    test) tools/.venv/bin/python tools/test_data.py ;;
+    test) tools/.venv/bin/python tools/test_data.py && tools/.venv/bin/python tools/test_menus.py ;;
+    fceux) mkdir -p $OUT/shots
+           SHOTDIR=$PWD/$OUT/shots fceux --loadlua tools/fceux_smoke.lua $ROM >/dev/null 2>&1
+           ls $OUT/shots/fceux_*.png ;;
     run)  fceux $ROM >/dev/null 2>&1 & ;;
 esac

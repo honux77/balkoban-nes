@@ -2,7 +2,7 @@
 
 MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs/nes-port-plan.md](docs/nes-port-plan.md).
 
-현재: **1단계** — MSX판 콘텐츠(레벨, 풀이, 음악)를 가져와 PRG 뱅크에 배치하고, ROM에서 읽히는지 테스트.
+현재: **2단계** — 타이틀, 패스워드, 스테이지 선택, 뮤직 테스트(소리 없음) 화면이 동작. 플레이 화면은 맵만 그리는 임시 화면.
 
 ## 카트리지 구성
 
@@ -15,9 +15,29 @@ MMC3 (mapper 4), PRG-ROM 512KB, CHR-RAM 8KB, PRG-RAM 8KB, NES 2.0 헤더.
 ```
 ./build.sh          # build/balkoban.nes
 ./build.sh snap     # 빌드 후 헤드리스로 120프레임 실행, build/snap.png 저장
-./build.sh test     # 빌드 후 tools/test_data.py (ROM에서 데이터 읽기 + MSX판과 비교)
+./build.sh test     # 빌드 후 헤드리스 테스트: ROM 뱅크 데이터 + MSX판 비교, 메뉴 조작
 ./build.sh run      # 빌드 후 FCEUX로 실행
+./build.sh fceux    # 빌드 후 FCEUX에서 자동 스크린샷 (build/shots/fceux_*.png)
 ```
+
+화면 확인용 도구:
+
+```
+tools/.venv/bin/python tools/drive.py "wait 40; press start; wait 20; shot select"
+```
+
+`drive.py`는 버튼 입력 스크립트(`wait`, `press`, `hold`, `shot`)를 헤드리스로 실행하고 스크린샷을 `build/shots/`에 저장합니다.
+
+## 조작
+
+| 동작 | 패드 |
+|---|---|
+| 이동 / 커서 | 십자키 |
+| 확인 | A, Start |
+| 뒤로 | B |
+| (3단계) 되돌리기 / 일시정지 / 다시 하기 | A / Start·B / Select 길게 |
+
+타이틀의 숨은 커맨드(↑↑↓↓←→←→)는 MSX판과 같습니다.
 
 ## 콘텐츠 (MSX판과 공유)
 
@@ -36,7 +56,8 @@ tools/sync_msx.sh   # ../balkoban -> data/, 원본 커밋은 data/SOURCE에 기�
 |---|---|---|
 | 1 | $A000 | 레벨 격자 + 풀이 (7.1KB) |
 | 3, 5 | $A000 | 음악 바이트 코드 (곡 단위로 나눔) |
-| 62, 63 | $C000-$FFFF 고정 | 코드, 자주 쓰는 표(PAR, 챕터 이름, 곡 표, 주파수표) |
+| 7 | $A000 | CHR: 타일, 글꼴, 스프라이트 (`video_reload`가 CHR-RAM에 올림) |
+| 62, 63 | $C000-$FFFF 고정 | 코드, 자주 쓰는 표(PAR, 챕터 이름, 곡 표, 주파수표, 팔레트) |
 
 데이터는 홀수 뱅크(링크 주소 $A000)에 두고 `bank_copy()`로 RAM에 복사해서 씁니다. $8000 창(짝수 뱅크)은 나중에 뱅크 코드용으로 남겨 둡니다.
 
@@ -57,11 +78,31 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `src/nes/crt0.s` | iNES 헤더, 리셋, MMC3 초기화, NMI, IRQ, `ppu_on/off` |
 | `src/nes/ppu.s` | 렌더링이 꺼져 있을 때 쓰는 VRAM 직접 쓰기 |
 | `src/nes/bank.s` | MMC3 PRG 뱅크 전환, `bank_copy`. NMI가 쓸 섀도 레지스터 |
+| `src/balkoban.h` | 게임 공통 선언 (MSX판 API 유지) |
+| `src/video.c` | 텍스트, 16x16 메타타일(속성 포함), 스프라이트, 팔레트. 화면이 꺼져 있으면 직접, 켜져 있으면 NMI 버퍼로 씀 |
+| `src/ctrl.c`, `progress.c` | 패드 입력, 진행 상황 (progress는 MSX판 그대로) |
+| `src/menu.c` | 타이틀, 패스워드, 스테이지 선택, 뮤직 테스트 (MSX판에서 이식) |
+| `src/play.c` | 임시: 레벨 맵 표시 |
+| `src/stubs.c` | 임시: 사운드(5단계), 스토리(6단계) |
 | `src/gen/` | `data/`에서 생성한 레벨, 풀이, 음악 (직접 수정 금지) |
 | `data/` | MSX판에서 가져온 콘텐츠 원본 (직접 수정 금지) |
 | `src/nes/nes.h` | C에서 쓰는 하드웨어 계층 선언 |
-| `src/main.c` | 게임 (지금은 데이터 테스트) |
+| `src/main.c` | 상태 머신 (MSX판과 같음) |
 | `tools/snap.py` | 헤드리스 실행 + 스크린샷 |
 | `tools/test_data.py` | ROM의 뱅크 데이터 확인, MSX판과 비교 |
+| `tools/test_menus.py` | 메뉴 조작 회귀 테스트 (RAM 변수 + 화면 픽셀) |
+| `tools/drive.py` | 버튼 스크립트 + 스크린샷 |
+| `tools/fceux_smoke.lua` | FCEUX 교차 확인 |
+| `tools/gfx2nes.py` | 타일셋, 캐릭터, 글꼴 → CHR. 미리보기 `build/gfx_preview.png` |
+| `art/font8.txt` | 8x8 글꼴 (C-BIOS, BSD 계열 라이선스) |
 
 PPU 규칙: 렌더링이 켜진 동안에는 NMI만 PPU에 씁니다. C 코드는 버퍼(`pal_buf` 등)에 써 두고 NMI가 VBlank에 반영합니다. 화면 전체를 다시 그릴 때는 `ppu_off()` 후 직접 쓰고 `ppu_on()`으로 돌아옵니다.
+
+## 그래픽과 크레디트
+
+- 타일: DANI MACCARI "Sokoban - Free Tileset" (재배포 금지라 원본 PNG는 저장소에 없음. 변환 결과 `src/gen/gfx.c`만 커밋)
+- 캐릭터: @route1rodent "16x16 RPG characters" (CC BY-SA 3.0)
+- 글꼴: C-BIOS (C-BIOS Association, BSD 계열 라이선스)
+- 레벨: Jordi Domènech 외 (MSX판과 같음)
+
+배경 팔레트: P0 벽, P1 풀 바닥(챕터마다 색 교체), P2 상자, P3 글자·목표 칸·목표 위 상자. 캐릭터는 스프라이트 팔레트 두 장을 겹친 8x16 스프라이트 4개입니다.

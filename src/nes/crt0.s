@@ -4,7 +4,7 @@
 ; The cc65 C parameter stack lives at the top of PRG-RAM ($7C00-$7FFF).
 ;
 ; PPU access rule: once rendering is on, only the NMI handler touches the
-; PPU. C code queues work (palette, later the VRAM update buffer) and the
+; PPU. C code queues work (palette, the VRAM update buffer _vbuf) and the
 ; NMI applies it. While rendering is off (ppu_off), C writes VRAM directly
 ; and the NMI leaves the PPU alone (_ppu_direct = 1).
 
@@ -14,7 +14,7 @@
 .import _bank_set_a000
 .export __STARTUP__ : absolute = 1
 .export _frame_count, _ppu_ctrl, _ppu_mask, _ppu_direct
-.export _pal_buf, _pal_dirty
+.export _pal_buf, _pal_dirty, _vbuf, _vbuf_len
 .export _ppu_wait_nmi, _ppu_on, _ppu_off
 
 .include "zeropage.inc"
@@ -38,6 +38,7 @@ MMC3_PRGRAM  = $A001
 MMC3_IRQOFF  = $E000
 
 OAM_BUF   = $0200
+VBUF_SIZE = 80          ; must match nes.h; ~14 cycles per byte in the NMI
 
 ;-----------------------------------------------------------------------------
 .segment "HEADER"
@@ -62,6 +63,8 @@ _ppu_mask:    .res 1    ; PPUMASK shadow, applied in the NMI
 _ppu_direct:  .res 1    ; 1 = rendering off, C owns the PPU, NMI skips it
 _pal_dirty:   .res 1    ; 1 = upload _pal_buf in the next NMI
 _pal_buf:     .res 32
+_vbuf_len:    .res 1    ; bytes used in _vbuf (written last by C = commit)
+_vbuf:        .res VBUF_SIZE   ; packets: addr hi, addr lo, n, n data bytes
 
 ;-----------------------------------------------------------------------------
 .segment "STARTUP"
@@ -150,7 +153,7 @@ reset:
 
     lda #1
     sta _ppu_direct     ; rendering is off: C may write VRAM
-    lda #$80
+    lda #$A0            ; NMI on, 8x16 sprites, background at $0000
     sta _ppu_ctrl
     sta PPUCTRL         ; NMI on
 
@@ -173,7 +176,9 @@ nmi:
     pha
 
     lda _ppu_direct
-    bne @done           ; C is writing VRAM: don't touch the PPU
+    beq @ppu_ok
+    jmp @done           ; C is writing VRAM: don't touch the PPU
+@ppu_ok:
 
     lda #0
     sta OAMADDR
@@ -181,7 +186,34 @@ nmi:
     sta OAMDMA
 
     lda _pal_dirty
-    beq @nopal
+    bne @pal_upload
+    ; VRAM update buffer (skipped on palette frames to stay inside vblank)
+    bit PPUSTATUS       ; reset the address latch
+    ldx #0
+@vbuf:
+    cpx _vbuf_len
+    bcs @vbuf_done
+    lda _vbuf,x
+    sta PPUADDR
+    lda _vbuf+1,x
+    sta PPUADDR
+    ldy _vbuf+2,x
+    inx
+    inx
+    inx
+@vbuf_byte:
+    lda _vbuf,x
+    sta PPUDATA
+    inx
+    dey
+    bne @vbuf_byte
+    jmp @vbuf
+@vbuf_done:
+    lda #0
+    sta _vbuf_len
+    jmp @nopal
+
+@pal_upload:
     ; $3F10/14/18/1C mirror $3F00/04/08/0C: copy them so the last write
     ; (the sprite half) doesn't overwrite the backdrop colour
     lda _pal_buf+0

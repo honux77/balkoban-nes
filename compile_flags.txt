@@ -1,3 +1,4 @@
 -Isrc/nes
 -Isrc
+-Isrc/gen
 -std=c89

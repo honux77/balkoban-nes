@@ -26,6 +26,10 @@ extern u8 ppu_mask;               // PPUMASK shadow
 extern u8 ppu_direct;             // 1 while rendering is off
 extern u8 pal_buf[32];            // palette RAM image: 4 bg + 4 sprite palettes
 extern volatile u8 pal_dirty;     // set to 1 to upload pal_buf in the next NMI
+#define VBUF_SIZE 80              // must match crt0.s
+extern u8 vbuf[VBUF_SIZE];        // VRAM update packets: addr hi, addr lo, n, data
+extern volatile u8 vbuf_len;      // committed bytes; the NMI applies and clears it
+#define OAM ((u8*)0x0200)         // sprite shadow, DMA'd every NMI: y, tile, attr, x
 
 void ppu_wait_nmi(void);
 void ppu_on(void);    // rendering on; afterwards only the NMI writes VRAM
