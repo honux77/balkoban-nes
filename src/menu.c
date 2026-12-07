@@ -37,8 +37,9 @@ static void demo_draw(u8 box) {
 }
 
 // STORY MODE is last so it can stay hidden until the hidden code is entered
-enum { TITLE_START, TITLE_PASSWORD, TITLE_MUSIC, TITLE_STORY, TITLE_ITEMS };
-static const c8* const s_title_items[TITLE_ITEMS] = { "START", "PASSWORD", "MUSIC TEST", "STORY MODE" };
+enum { TITLE_START, TITLE_PASSWORD, TITLE_MUSIC, TITLE_ERASE, TITLE_STORY, TITLE_ITEMS };
+static const c8* const s_title_items[TITLE_ITEMS] = { "START", "PASSWORD", "MUSIC TEST", "ERASE SAVE",
+                                                       "STORY MODE" };
 #define TITLE_MENU_X  12
 #define TITLE_MENU_Y  12
 #define PENGUIN_X     200   // pixels: right of the BALKOBAN logo (chars 8-23, rows 5-6)
@@ -48,6 +49,32 @@ static const c8* const s_title_items[TITLE_ITEMS] = { "START", "PASSWORD", "MUSI
 // (unlocks STORY MODE here and SOLVE in the pause menu until power off)
 static const u8 s_code[8] = { BTN_UP, BTN_UP, BTN_DOWN, BTN_DOWN,
                               BTN_LEFT, BTN_RIGHT, BTN_LEFT, BTN_RIGHT };
+
+// ERASE SAVE: asks first (B keeps the save), then wipes the battery
+// save and this session's progress. The hidden code stays on.
+static void erase_save(void) {
+    u8 i;
+    cls();
+    print_center(10, "ERASE SAVE", true);
+    print_center(13, "ALL CHAPTERS, CLEARED LEVELS", false);
+    print_center(14, "AND STORY PROGRESS WILL BE", false);
+    print_center(15, "LOST.", false);
+    print_center(19, "A:ERASE   B:CANCEL", false);
+    ctrl_wait_release();
+    while (1) {
+        wait_frame();
+        ctrl_update();
+        if (g_pressed & BTN_BACK) { SFX_CURSOR(); return; }
+        if (g_pressed & BTN_OK) break;
+    }
+    save_erase();
+    progress_init();
+    story_init();
+    SFX_OK();
+    clear_row(19);
+    print_center(19, "SAVE ERASED", true);
+    for (i = 0; i < 60; i++) wait_frame();
+}
 
 u8 title_run(void) {
     u8 sel = 0, timer = 0, box = 2, i, code_pos = 0;
@@ -59,10 +86,10 @@ u8 title_run(void) {
     sprite_character(0);
     if (!music_playing()) music_play(SONG_TITLE);
     print_big(8, 5, "BALKOBAN");
-    print(2, 21, "TILES  DANI MACCARI");
-    print(2, 22, "CHARA  ROUTE1RODENT (CC-BY-SA)");
-    print(2, 23, "LEVELS JORDI DOMENECH ET AL.");
-    print_center(25, "2026 HONUX", false);
+    print(2, 22, "TILES  DANI MACCARI");
+    print(2, 23, "CHARA  ROUTE1RODENT (CC-BY-SA)");
+    print(2, 24, "LEVELS JORDI DOMENECH ET AL.");
+    print_center(26, "2026 HONUX", false);
     demo_draw(box);
     if (g_cheat) sprite_penguin(PENGUIN_X, PENGUIN_Y);
 
@@ -111,6 +138,7 @@ u8 title_run(void) {
             if (sel == TITLE_PASSWORD) return STATE_PASSWORD;
             if (sel == TITLE_MUSIC)    return STATE_MUSIC;
             if (sel == TITLE_STORY)    return STATE_GALLERY;
+            if (sel == TITLE_ERASE)    { erase_save(); return STATE_TITLE; }
             g_cur_chapter = g_unlocked - 1;
             g_cur_level = 0xFF;   // let select pick a level
             if (!story_seen(SCENE_PROLOGUE)) {

@@ -132,7 +132,7 @@ def main():
     wait(40)
     for b in ('up', 'up', 'down', 'down', 'left', 'right', 'left', 'right'):
         press(b)
-    for _ in range(3):
+    for _ in range(4):
         press('down')
     press('a')                                   # STORY MODE
     wait(30)

@@ -73,5 +73,7 @@ void save_write(void) {
 }
 
 void save_erase(void) {
-    g_save.magic[0] = 0;
+    u8* p = (u8*)&g_save;
+    u8 i;
+    for (i = 0; i < sizeof(SaveData); i++) p[i] = 0;
 }

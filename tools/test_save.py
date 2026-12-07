@@ -58,6 +58,36 @@ def main():
     check('START goes to chapter 2 select', g.ram('g_cur_chapter') == 1 and g.ram('g_story_next') == 0xFF,
           (g.ram('g_cur_chapter'), g.ram('g_story_next')))
 
+    print('ERASE SAVE on the title:')
+    shots = os.environ.get('SHOTS')
+    g = boot(page)
+    if shots:
+        from PIL import Image
+        Image.fromarray(g.nes.step()).save(os.path.join(shots, 'title.png'))
+    for _ in range(3):
+        g.press('down')
+    g.press('a')                                 # ERASE SAVE: asks first
+    g.wait(20)
+    if shots:
+        Image.fromarray(g.nes.step()).save(os.path.join(shots, 'erase.png'))
+    g.press('b')                                 # cancel
+    g.wait(30)
+    check('B cancels: save kept', bytes(g.nes[SAVE + i] for i in range(4)) == b'BKS1' and g.ram('g_unlocked') == 2)
+    for _ in range(3):
+        g.press('down')
+    g.press('a')
+    g.wait(20)
+    g.press('a')                                 # erase
+    g.wait(90)
+    erased = [g.nes[SAVE + i] for i in range(SAVE_SIZE)]
+    check('A erases: save page wiped, progress reset', not any(erased[:4]) and g.ram('g_unlocked') == 1 and
+          g.nes[LBL['_s_cleared']] == 0 and g.ram('g_story_seen', 2) == 0)
+    g.press('start')                             # START: prologue again
+    g.wait(30)
+    check('START plays the prologue again', g.ram('g_story_next') == 0 or g.ram('g_story_seen', 2) & 1)
+    g = boot(erased)
+    check('after power cycle: fresh start', g.ram('g_unlocked') == 1 and g.nes[LBL['_s_cleared']] == 0)
+
     bad = list(page)
     bad[10] ^= 0x01
     g = boot(bad)
