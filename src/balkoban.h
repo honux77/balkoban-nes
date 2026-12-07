@@ -31,6 +31,7 @@
 // Code banks at $8000: main() maps the module's bank before calling it
 #define BANK_MENU     0     // menu.c
 #define BANK_PLAY     2     // play.c
+// BANK_STORY (4, story.c) is defined with the story declarations below
 
 //=============================================================================
 // MAP CELLS (must match tools/map2c.py and TILES in tools/gfx2nes.py)
@@ -62,6 +63,7 @@ void wait_frame(void);                           // MSX Halt(): first call after
 void cls(void);                                  // screen off, clear, hide sprites
 void put_char(u8 x, u8 y, u8 pat);
 void put_pats(u8 x, u8 y, const u8* pats, u8 n);  // raw pattern numbers
+void vram_put(u16 addr, const u8* src, u8 n);    // any VRAM: direct if the screen is off, else NMI buffer
 void print(u8 x, u8 y, const c8* str);           // white
 void print_hi(u8 x, u8 y, const c8* str);        // yellow
 void print_center(u8 y, const c8* str, bool hi);
@@ -159,7 +161,8 @@ u8 select_run(void);
 u8 music_test_run(void);
 u8 play_run(void);
 
-// story.c (stage 6: stubs for now)
+// story.c (code bank BANK_STORY)
+#define BANK_STORY     4
 #define SCENE_PROLOGUE 0
 #define SCENE_ENDING   12
 extern u8 g_story_next;

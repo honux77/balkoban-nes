@@ -99,7 +99,9 @@ def main():
     g = Game()
     g.wait(40)
     g.press('start')
-    g.wait(20)
+    g.wait(60)                                   # first START plays the prologue
+    g.press('b')                                 # B skips it
+    g.wait(60)
     check('START opens chapter 1', g.ram('g_cur_chapter') == 0)
     g.press('right')
     g.press('right')

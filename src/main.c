@@ -24,8 +24,8 @@ void main(void) {
         case STATE_SELECT:   bank_set_8000(BANK_MENU); state = select_run();     break;
         case STATE_PLAY:     bank_set_8000(BANK_PLAY); state = play_run();       break;
         case STATE_MUSIC:    bank_set_8000(BANK_MENU); state = music_test_run(); break;
-        case STATE_STORY:    state = story_run();      break;
-        case STATE_GALLERY:  state = gallery_run();    break;
+        case STATE_STORY:    bank_set_8000(BANK_STORY); state = story_run();   break;
+        case STATE_GALLERY:  bank_set_8000(BANK_STORY); state = gallery_run(); break;
         default:             state = STATE_TITLE;      break;
         }
     }

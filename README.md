@@ -2,7 +2,7 @@
 
 MSX2 소코반 [balkoban](../balkoban)의 패미컴(NES) 포팅. 계획은 [docs/nes-port-plan.md](docs/nes-port-plan.md).
 
-현재: **5단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이), MSX판 14곡과 효과음 재생. 스토리(6단계)는 아직 없음.
+현재: **6단계** — 96판 전부 플레이 가능 (이동, 밀기, 되돌리기, 다시 하기, 일시정지, PERFECT, 챕터 해금, 숨은 자동 풀이), MSX판 14곡과 효과음, 스토리 13장면의 한글 대사(프롤로그, 막간, 엔딩, 크레디트, STORY MODE). 일러스트(7단계) 자리에는 장면 제목 카드가 나옴.
 
 ## 카트리지 구성
 
@@ -15,7 +15,7 @@ MMC3 (mapper 4), PRG-ROM 512KB, CHR-RAM 8KB, PRG-RAM 8KB, NES 2.0 헤더.
 ```
 ./build.sh          # build/balkoban.nes
 ./build.sh snap     # 빌드 후 헤드리스로 120프레임 실행, build/snap.png 저장
-./build.sh test     # 빌드 후 헤드리스 테스트: ROM 뱅크 데이터 + MSX판 비교, 메뉴, 플레이(자동 풀이 12판)
+./build.sh test     # 빌드 후 헤드리스 테스트: ROM 뱅크 데이터 + MSX판 비교, 메뉴, 사운드, 스토리, 플레이(자동 풀이 12판)
 ./build.sh test-full  # 같은 테스트, 자동 풀이는 96판 전부 (약 2분)
 ./build.sh run      # 빌드 후 FCEUX로 실행
 ./build.sh fceux    # 빌드 후 FCEUX에서 자동 스크린샷 (build/shots/fceux_*.png)
@@ -61,7 +61,10 @@ tools/sync_msx.sh   # ../balkoban -> data/, 원본 커밋은 data/SOURCE에 기�
 | 1 | $A000 | 레벨 격자 + 풀이 (7.1KB) |
 | 2 | $8000 | 코드: `play.c` |
 | 3, 5 | $A000 | 음악 바이트 코드 (곡 단위로 나눔) |
+| 4 | $8000 | 코드: `story.c` + 장면 표, 글리프 폭 |
 | 7 | $A000 | CHR: 타일, 글꼴, 스프라이트 (`video_reload`가 CHR-RAM에 올림) |
+| 9 | $A000 | 한글 글리프 275자 (Galmuri11, 16x13, 7KB) |
+| 11 | $A000 | 장면 바이트 코드 + 장면 제목 |
 | 62, 63 | $C000-$FFFF 고정 | 코드, 자주 쓰는 표(PAR, 챕터 이름, 곡 표, 주파수표, 팔레트) |
 
 데이터는 홀수 뱅크(링크 주소 $A000)에 두고 `bank_copy()`로 RAM에 복사해서 씁니다. 화면 모듈 코드는 짝수 뱅크($8000)에 두고, `main()`이 상태마다 해당 뱅크를 연결한 뒤 호출합니다. 공용 코드(화면 계층, 입력, 진행)는 고정 뱅크에 있습니다.
@@ -92,7 +95,7 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `src/play.c` | 플레이 화면 (MSX판에서 이식, 코드 뱅크 2) |
 | `src/nes/apu.s` | 사운드 드라이버 (NMI에서 실행). MSX판 바이트코드를 그대로 해석: 성부 A→펄스1(효과음과 공유), B→펄스2, C→삼각파, 하이햇/스네어→노이즈 |
 | `src/sound.c` | 사운드 API (`music_play`, `sound_play` 등, MSX판과 같은 이름) |
-| `src/stubs.c` | 임시: 스토리(6단계) |
+| `src/story.c` | 스토리 장면, 크레디트, STORY MODE (코드 뱅크 4). 대사창은 CHR-RAM의 고유 타일 블록이고, 글자를 RAM의 타일 사본에 픽셀 단위로 합성한 뒤 바뀐 타일만 올림 → MSX판과 같은 가변폭 |
 | `src/gen/` | `data/`에서 생성한 레벨, 풀이, 음악 (직접 수정 금지) |
 | `data/` | MSX판에서 가져온 콘텐츠 원본 (직접 수정 금지) |
 | `src/nes/nes.h` | C에서 쓰는 하드웨어 계층 선언 |
@@ -101,6 +104,8 @@ tools/.venv/bin/pip install cynes pillow numpy
 | `tools/test_data.py` | ROM의 뱅크 데이터 확인, MSX판과 비교 |
 | `tools/test_menus.py` | 메뉴 조작 회귀 테스트 (RAM 변수 + 화면 픽셀) |
 | `tools/test_play.py` | 손으로 1판 클리어, 되돌리기, 다시 하기 + 숨은 SOLVE로 전 레벨 재생 검증 |
+| `tools/story2nes.py` | `data/story/script.txt` + Galmuri11 → 글리프, 장면 바이트 코드 (MSX판 `story2c.py`와 같은 형식) |
+| `tools/test_story.py` | STORY MODE로 13장면 75페이지를 넘기며 화면을 Python으로 그린 기대값과 픽셀 단위 비교, 크레디트, C 스택 확인 |
 | `tools/test_sound.py` | 14곡을 실제 ROM에서 재생해 APU 출력이 MSX 드라이버 모델과 프레임 단위로 같은지 비교, 효과음 확인 |
 | `tools/drive.py` | 버튼 스크립트 + 스크린샷 |
 | `tools/fceux_smoke.lua` | FCEUX 교차 확인 |

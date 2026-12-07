@@ -132,7 +132,9 @@ def hand_played():
     g = Game()
     g.wait(40)
     g.press('start')
-    g.wait(30)
+    g.wait(60)                                   # prologue
+    g.press('b')                                 # skipped with B
+    g.wait(60)
     g.press('a')
     g.wait(30)
     check('playing level 1', g.ram('g_cur_level') == 0)
@@ -177,6 +179,9 @@ def auto_solve_all(quick):
     for c in range(len(CH_START)):
         if c == 0:
             g.press('start')
+            g.wait(60)
+            g.press('b')                              # skip the prologue
+            g.wait(60)
         else:
             g.press('b')                              # select -> title
             g.wait(20)

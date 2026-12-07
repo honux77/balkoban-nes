@@ -18,6 +18,7 @@ python3 tools/map2c.py data/maps/*.txt --layout data/maps/layout.txt \
     --unlock-ratio 0.5 -o src/gen/levels.h
 python3 tools/sol2c.py -o src/gen/solutions.h
 python3 tools/mml2c.py data/music/*.mml -o src/gen/music.h 2>&1 | grep -v ': tempo' >&2 || true
+python3 tools/story2nes.py -o src/gen/story.h
 # graphics need Pillow (tools/.venv) and the MSX repo's tiles/ (not in git);
 # without them the committed src/gen/gfx.* is used
 GFX_SRC="${BALKOBAN_MSX:-../balkoban}/tiles/Sokoban - Free TIleset/tileset.png"
@@ -26,8 +27,8 @@ if [ -x tools/.venv/bin/python ] && [ -f "$GFX_SRC" ]; then
 fi
 
 echo "=== Building ROM ==="
-C_SRC="src/main.c src/video.c src/ctrl.c src/progress.c src/menu.c src/play.c src/sound.c src/stubs.c
-       src/gen/levels.c src/gen/solutions.c src/gen/music.c src/gen/gfx.c"
+C_SRC="src/main.c src/video.c src/ctrl.c src/progress.c src/menu.c src/play.c src/sound.c src/story.c
+       src/gen/levels.c src/gen/solutions.c src/gen/music.c src/gen/gfx.c src/gen/story_data.c"
 ASM_SRC="src/nes/crt0.s src/nes/ppu.s src/nes/bank.s src/nes/apu.s"
 OUT=build
 ROM=$OUT/balkoban.nes
@@ -54,7 +55,7 @@ case "$1" in
     snap) tools/.venv/bin/python tools/snap.py $ROM -f 120 -o $OUT/snap.png ;;
     test|test-full)
           PY=tools/.venv/bin/python
-          $PY tools/test_data.py && $PY tools/test_menus.py && $PY tools/test_sound.py &&
+          $PY tools/test_data.py && $PY tools/test_menus.py && $PY tools/test_sound.py && $PY tools/test_story.py &&
           $PY tools/test_play.py $([ "$1" = test ] && echo --quick) ;;
     fceux) mkdir -p $OUT/shots
            SHOTDIR=$PWD/$OUT/shots fceux --loadlua tools/fceux_smoke.lua $ROM >/dev/null 2>&1

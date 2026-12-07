@@ -33,7 +33,7 @@ static void vbuf_put(u16 addr, const u8* src, u8 n) {
     vbuf_len = len + 3 + n;             // commit
 }
 
-static void vram_put(u16 addr, const u8* src, u8 n) {
+void vram_put(u16 addr, const u8* src, u8 n) {
     if (ppu_direct) vram_write(addr, src, n);
     else            vbuf_put(addr, src, n);
 }
